@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial; /* turn off Tailwind's default palette */
+  --color-paper: #ffffff;
+  --color-ink: #18181b;
+  --color-muted: #52525b;
+  --color-line: #e4e4e7;
+  --color-accent: #1d4ed8;
+
+  --font-sans: "Inter", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: light; /* white only: keep browser UI (scrollbars, form controls) light */
+  -webkit-text-size-adjust: 100%;
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
+
+/* Rendered Markdown (UI_DESIGN.md §4 "Markdown elements"). Text size and color come from the wrapper. */
+.markdown > * + * {
+  @apply mt-4;
+}
+.markdown a {
+  @apply text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+}
+.markdown ul {
+  @apply pl-6 list-disc space-y-2 marker:text-muted;
+}
+.markdown ol {
+  @apply pl-6 list-decimal space-y-2 marker:text-muted;
+}
+.markdown code {
+  @apply font-mono text-[0.875em] bg-ink/4 rounded px-1.5 py-0.5;
+}
+
+/* Headings, tables and quotes in long-form Markdown (layer-3 pages, posts). */
+.markdown > h2 {
+  @apply mt-12 text-2xl leading-snug font-semibold tracking-tight text-ink;
+}
+.markdown > h2:first-child {
+  @apply mt-0;
+}
+.markdown > h3 {
+  @apply mt-8 text-lg leading-snug font-semibold text-ink;
+}
+.markdown table {
+  @apply w-full text-sm;
+}
+.markdown tr {
+  @apply border-b border-line;
+}
+.markdown th {
+  @apply py-2 pr-4 text-left font-semibold;
+}
+.markdown td {
+  @apply py-2 pr-4 align-top;
+}
+.markdown blockquote {
+  @apply border-l-2 border-line pl-4 text-muted;
+}
+
+/* Code blocks and Mermaid diagrams (UI_DESIGN.md §4 "Code block", "Mermaid wrapper"). */
+.markdown pre {
+  @apply overflow-x-auto rounded-lg bg-ink/4 p-4 font-mono text-sm leading-[1.6];
+}
+.markdown pre code {
+  @apply bg-transparent p-0 text-[1em];
+}
+.markdown .mermaid {
+  @apply my-8 overflow-x-auto rounded-lg border border-line p-4 flex justify-center-safe;
+}
+.markdown .mermaid pre {
+  @apply w-full;
+}
+
+/* Embeds (UI_DESIGN.md §4 "Embed / iframe box", §5 "Embed"): YouTube facade or iframe. */
+.markdown .embed {
+  @apply my-8 aspect-video w-full overflow-hidden rounded-lg border border-line bg-ink;
+}
+.markdown .embed iframe {
+  @apply block size-full border-0;
+}
+.markdown .embed a {
+  @apply relative block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent focus-visible:ring-offset-0;
+}
+.markdown .embed img {
+  @apply size-full object-cover;
+}
+.markdown .embed-play {
+  @apply absolute inset-0 m-auto flex size-16 items-center justify-center rounded-full bg-ink/75 transition-colors;
+}
+.markdown .embed a:hover .embed-play {
+  @apply bg-ink/90;
+}
+.markdown .embed-play::after {
+  content: "";
+  @apply ml-1 border-y-[12px] border-l-[20px] border-y-transparent border-l-paper;
+}
+
+/* Markdown figures (UI_DESIGN.md §4 "Figure image", "Figure row"): natural size up to the column. */
+.markdown figure,
+.markdown .figure-row {
+  @apply my-8;
+}
+.markdown .figure-row {
+  @apply grid gap-3 sm:grid-cols-2 items-start;
+}
+.markdown .figure-row-3 {
+  @apply sm:grid-cols-3;
+}
+.markdown .figure-row figure {
+  @apply my-0;
+}
+.markdown figure a {
+  @apply block cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+}
+.markdown figure img {
+  @apply mx-auto block h-auto max-w-full rounded-lg border border-line;
+}
+.markdown figcaption {
+  @apply mt-2 text-center text-sm leading-normal text-muted;
+}
+
+/* Lock page scroll while an image lightbox is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Print (UI_DESIGN.md §7): no nav or footer, white paper, link URLs spelled out, no breaks inside entries. */
+@media print {
+  header,
+  footer,
+  dialog,
+  a[href="#main"] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  main a[href^="http"]::after,
+  main a[href^="mailto:"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--color-muted);
+    word-break: break-all;
+  }
+  li,
+  figure,
+  pre,
+  table,
+  img {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
