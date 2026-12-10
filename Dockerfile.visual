@@ -1,0 +1,9 @@
+# Runs `pnpm visual` on a machine without a browser.
+# The image tag must match the @playwright/test version in package.json.
+FROM mcr.microsoft.com/playwright:v1.64.1-noble
+WORKDIR /app
+RUN npm install -g pnpm@8.15.4
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY . .
+CMD ["pnpm", "visual"]
