@@ -1,107 +1,137 @@
 ---
 name: partial-review
-description: Review all unpushed work with a code reviewer and a UI reviewer, fix what matters, and report the rest. Run only when the user types /partial-review or asks for a partial review.
+description: Review all unpushed work, or the folders and files the user names, and report the issues by priority. Fixes only what the user then chooses. Run only when the user types /partial-review or asks for a partial review.
 ---
 
 # Partial review
 
-**Run this only when the user types `/partial-review` or asks for it.** If you are reading it as part of the start-of-task skill check, skip it. If you are one of the reviewers started by this skill, follow your own reviewer file instead. The command itself is registered in `.claude/skills/partial-review/SKILL.md`, which points here.
+Review, report, wait, then fix only what the user chose. The goal is good, not perfect.
 
-Review everything that is not pushed yet, fix what matters, and stop. The goal is good, not perfect.
+If you are one of the reviewers started by this skill, follow your reviewer file instead.
 
-**Git rules.** Step 1 is the only step that changes git state. After it, never stage, commit, amend, stash, restore or push: the user's work stays staged and your fixes stay unstaged, so `git diff` shows only the fixes. Committing is a separate job.
+**Git rules.** Only stage, and only in step 1. Never commit, amend, reset, stash, restore or push. The reviewed work stays staged and your fixes stay unstaged, so `git diff` shows them apart.
 
-## Steps
+## 1. Collect the work
 
-### 1. Collect the unpushed work
+Use Bash, and run every command from the repo root. Never `cd` into a target, because the folder change carries over: use paths, e.g. `cat app/components/*`.
 
-Use Bash for these commands (PowerShell needs quotes around `@{upstream}`).
+Stop and tell the user if a merge, rebase or cherry-pick is in progress.
 
-1. Stop and tell the user if `HEAD` is detached or a merge, rebase or cherry-pick is in progress.
-2. Run `git fetch`. If it fails, continue with the remote refs you have and say so in the report.
-3. Find the base, the commit where this branch leaves the remote:
-   - the branch has an upstream: `git merge-base HEAD @{upstream}`
-   - it has none, but `origin/<branch>` exists (it was pushed without `-u`): `git merge-base HEAD origin/<branch>`
-   - neither: `git merge-base HEAD origin/master`
+Paths given → **target mode**: review everything inside them, changed or not, and nothing else. No path → **unpushed mode**. If a path is missing or outside the repo, stop and ask. Other text is an extra instruction, not a path.
 
-   Always use the merge base, never the tip of the remote branch: newer remote work would otherwise show up as deleted. If there is no base, stop and ask.
-4. Run `git status --porcelain -uall` and look for files that should not be staged: keys, `.env` files, credentials, build output, large leftovers. Ask the user about any before going on.
-5. If there are unpushed commits (`git log <base>..HEAD` is not empty):
-   - note their hashes and messages for the report
-   - check their history for private material, because a file deleted in a later commit is still in the earlier one. The first command lists ignored files that were committed, the second lists commits and files that may hold secrets, without the values:
+**Unpushed mode**
 
-     ```bash
-     git log --diff-filter=A --name-only --format= <base>..HEAD | sort -u | git check-ignore --no-index --stdin
-     git log --diff-filter=d --name-only --format='commit %h' -i -G'passw(or)?d|secret|api[_-]?key|token|private key|AKIA[0-9A-Z]{16}|gh[pousr]_[0-9A-Za-z]{20}|sk-[0-9A-Za-z_-]{20}' <base>..HEAD -- ':!pnpm-lock.yaml'
-     ```
+1. Stop and tell the user if `HEAD` is detached.
+2. `git fetch`. If it fails, go on and say so in the report.
+3. `<base>` is the merge base of `HEAD` and the first of these that exists: `@{upstream}`, `origin/<branch>`, `origin/master`. Never use the remote tip itself. If there is no base, stop and ask.
+4. Check `git status --porcelain -uall` for files that should not be staged (keys, `.env`, credentials, build output, large leftovers). Ask about any.
+5. `git add -A`. The work to review is `git diff --cached <base>`, which includes the unpushed commits. If it is empty, say so and stop.
 
-     If `git ls-files` still lists an ignored file, ask the user before going on. If the private material is only in the old commits, the reset below drops it from the branch: go on, and warn about it in the report.
-   - save a backup: `git update-ref refs/backup/partial-review HEAD`
-   - `git reset --soft <base>`
+**Target mode**
 
-   If there are none, skip this, so an earlier backup is not overwritten.
-6. `git add -A`.
+1. List the files: `git ls-files -co --exclude-standard -- <targets>`. If there are none, say so and stop. Ask about untracked files that should not be staged, as above.
+2. Without images, lockfile and build output, above 40 files or 4,000 lines: give the numbers, suggest smaller targets, and ask before going on.
+3. `git add -A -- <targets>`
 
-If nothing is staged, say there is nothing to review and stop.
-
-Then scan every staged text file for secrets. The reviewers skip `.agents/` and most file types, so this is the only check those get. It prints file and line, not the value:
+**Secret scan.** It prints places, never values.
 
 ```bash
-git grep --cached -nIiE "passw(or)?d|secret|api[_-]?key|token|private key|AKIA[0-9A-Z]{16}|gh[pousr]_[0-9A-Za-z]{20}|sk-[0-9A-Za-z_-]{20}" -- ':!pnpm-lock.yaml' | cut -d: -f1,2
+node .agents/skills/partial-review/scripts/scan-secrets.mjs <base>         # unpushed mode
+node .agents/skills/partial-review/scripts/scan-secrets.mjs -- <targets>   # target mode
 ```
 
-Most hits are ordinary words. Look at the ones that could be real and handle a real one as described under **Secrets** in step 4.
+Most hits are ordinary words; open the ones that could be real.
 
-### 2. Run the checks
+- **Real key, password or token:** stop and tell the user at once, with file and line, never the value. If it is already on the remote, it must also be replaced.
+- **Ignored file still in `git ls-files`:** ask before going on.
+- **Other private material only in old commits:** report it as High. Pushing would publish it; `/commit-code` replaces those commits.
 
-Run `pnpm typecheck`, then `pnpm visual` (it builds the site, then saves screenshots).
+## 2. Run the checks
 
-- Type or build errors: fix them before starting the reviewers.
-- `horizontal overflow` failures: the screenshots are still saved. Treat each one as a must-fix finding and go on.
-- The checks cannot run (e.g. no browser installed): tell the user what is missing and stop. Don't install it yourself.
+Use the first row that matches any changed file (target mode: any target file). When unsure, use row 1.
 
-### 3. Start the reviewers
+| Files | Checks | UI reviewer |
+|---|---|---|
+| Can affect a page: `app/`, `public/`, dependencies, `vite.config.ts`, `react-router.config.ts` | `pnpm typecheck`, `SHOTS="..." pnpm visual` | yes |
+| `visual/`, `playwright.config.ts` | `pnpm typecheck`, `SHOTS=home pnpm visual` | no |
+| Other code or config, or `app/` changes that clearly can't reach a page (types, comments) | `pnpm typecheck`, `pnpm build` | no |
+| Only docs and agent files | none | no |
 
-Start both in parallel as subagents, and wait for both. They only report; you make every edit. Their model and tools are set in `.claude/agents/`, so don't pass a model yourself.
+**Row 1:** first read `references/screenshots.md` and choose `SHOTS` from it. Never run `pnpm visual` without `SHOTS`.
 
-- **Code reviewer:** agent type `partial-review-code`. It follows `.agents/skills/partial-review/references/code-reviewer.md`. Skip it if only files it does not read were changed.
-- **UI reviewer:** agent type `partial-review-ui`. It follows `.agents/skills/partial-review/references/ui-reviewer.md`. Give it only the pages the changes affect, and for each page what changed and in which section, so it opens only the related screenshots:
-  - a content file or its images: that page, plus any page that shows its summary or card
-  - a route file: the pages it renders; if there are several, the one or two that use the changed part most
-  - a component: one page of each layout that uses it
-  - `app/app.css`, `app/root.tsx` or a change to most of the site: one page of each layout (home, one company, one project)
+`pnpm visual` builds the site, clears `screenshots/`, saves the new ones and tests the lightbox, mobile menu and video player.
 
-  Skip this reviewer if nothing that changes how a page looks was touched; page content and images count as visual.
+- **Type error, build error, failed test or `horizontal overflow`:** a High issue. Don't fix it, go on.
+- **After a build error** the screenshots are out of date, so skip the UI reviewer.
+- **A check can't run** (e.g. no browser): say what is missing and stop; don't install it.
 
-If these agent types are not available, stop and tell the user to restart Claude Code, which loads them.
+**Then choose the size.** When unsure, use Normal.
 
-### 4. Judge the findings
+- **Small:** a few changed lines (target mode: one short file) that affect one or two pages. Don't start the subagents.
+- **Normal:** everything else, including one line in a component used on many pages.
 
-Open the code or screenshot behind each finding and confirm it is real. Drop the ones that are wrong, and any about something the design docs, `WORKFLOW.md` or a frontmatter comment says is intended. Sort the rest:
+## 3. Start the reviewers
 
-- **Must fix:** a bug, sensitive data, a broken layout, unreadable text, a clear violation of `UI_DESIGN.md` or `PAGE_DESIGN.md`, or code a new reader could not follow.
-- **Ask user:** you cannot decide it alone. Always ask before changing a fact or the meaning of site content, or a dependency; before deleting a feature or file; and when two reasonable fixes lead to different results.
-- **Minor:** everything else. Report it, don't fix it.
+**Small, or neither reviewer applies:** review the change yourself, using "What to look for" in the reviewer files that fit and only the design doc sections it touches. Then go to step 4.
 
-**Secrets:** if a real key, password or token is found, stop and tell the user at once. Give the file and line, never the value. If it is already on the remote, say it must be replaced, because removing it from the files is not enough.
+**Otherwise,** start them in parallel as subagents and wait. Don't review, test or read code in the meantime. Don't pass a model. If the agent types are missing, stop and tell the user to restart Claude Code.
 
-### 5. Fix
+- **`partial-review-code`:** give it `<base>`. Skip it in unpushed mode if no `.ts`, `.tsx`, `.css`, `.md` or `package.json` outside `.agents/` changed.
+- **`partial-review-ui`:** only if step 2 says so. Give it the `SHOTS` value and, for each page, what changed and in which section. Add changes that have no section of their own, such as `react-router.config.ts`, and any failed test.
 
-- Make the smallest change that solves each must-fix item. No new abstractions, options or refactoring beyond the finding.
-- Follow the design docs, as for any other change. If a fix makes a design doc out of date, update the doc without asking and list it in the report.
-- Ask the "Ask user" questions together, each with a recommendation. If the user cannot be asked, leave those items unchanged and list them in the report.
+Pass on any extra instruction. In target mode, give both the words "target mode" and the paths instead of `<base>`, and treat every target file as changed.
 
-### 6. Check the fixes
+## 4. Evaluate the findings
 
-If you changed anything, run step 2 again. Then read `git diff` and any new files, and look at the affected screenshots yourself, to confirm that each fix solves its finding and breaks nothing. Correct a fix that doesn't, and run step 2 again.
+You are the manager: the reviewers investigate, you decide. They have already checked their findings, so **decide from their evidence**. Don't repeat their checks, look for more problems or debug: your context is the most expensive place to do it.
 
-Don't start the reviewers a second time. Report anything still open.
+1. Drop a finding if its evidence doesn't support it, or if it isn't worth the user's time.
+2. Merge findings with the same cause.
+3. Take **one quick look** (one file part, one screenshot or one short command) only if the finding would be High, or if two findings contradict each other. For an `unsure` one about behavior, that can be one script like the one in `references/ui-reviewer.md`.
+4. An `unsure` finding that stays unproven: drop it, or if it would be High, report it as "not confirmed".
+5. Set your own priority, whatever the reviewer said, using the priorities at the top of `references/reporting.md` (`head -n 7`; the rest is for the reviewers).
 
-### 7. Report
+A failure with an unknown cause is ready to report. Say "cause unknown" and leave the cause for step 6.
 
-Keep it short:
+Mark it **needs your decision**, with the options and your recommendation, if the fix changes a fact, the meaning of content or a dependency, deletes a feature or file, or has two reasonable versions with different results.
 
-1. **Result:** whether the last type check, build and screenshots passed.
-2. **Fixed:** each change with file and line, and why. List new files separately, since `git restore .` does not remove them.
-3. **Left for the user:** minor issues and open questions, each with a recommendation, so the user can pick which to do.
-4. **Git state:** the user's work is staged and the fixes are unstaged. `git diff` shows the fixes; `git add -A` accepts them; `git restore .` drops them. If step 1 reset any commits, list their old messages and say that `git reset --soft refs/backup/partial-review` brings them back. If step 1 found private material in them, name the files and warn that restoring and pushing those commits would publish it.
+## 5. Report and wait
+
+This is the only full report. Include only issues you accepted in step 4. Make it readable in under a minute and answerable in one line:
+
+```markdown
+**Checks:** passed. **Issues:** 1 high, 2 medium, 4 low. **Dropped:** 3.
+
+1. **High: the lightbox stays open after changing page** (`app/components/Lightbox.tsx:42`)
+   The next page is covered until the visitor closes it. Fix: close it when the route changes.
+2. **Medium: ...**
+
+**Suggestion:** fix 1 and 2. 3 can wait, because ...
+
+Reply with numbers ("fix 1, 2"), "all", "show the rest" or "stop".
+```
+
+- At most 5 issues, most important first, but always every High one. List Low ones only if there is nothing else.
+- Two short lines each: what goes wrong, then the fix. No code or reviewer output.
+- Say if a fix also changes a design doc or a file outside the target, which checks or reviewers were skipped, and which affected pages were not in the sample.
+- **Dropped** counts the reviewer findings you rejected in step 4, not the merged ones. For "show dropped", give one line each with the reason.
+- No issues: say so, with the dropped count, and finish.
+
+Then **end your turn**. Edit nothing before the user answers, not even a one-line fix, unless the command already said what to fix (e.g. `/partial-review fix the high ones`).
+
+"All" means the listed issues. An issue chosen without picking an option means your recommendation.
+
+## 6. Work through the issues with the user
+
+Repeat this for each answer until the user stops or moves on:
+
+1. **Before editing:** run `git diff --stat`. Unstaged edits you didn't make are the user's: keep them apart from yours. Read each file again.
+2. **Fix** only the chosen issues, with the smallest change and no extra refactoring, following the design docs and the readability rules in `references/code-reviewer.md`.
+   - **Readability issue:** splitting into well-named parts is the fix, even if the code gets longer. Behavior and rendered HTML stay the same.
+   - **Unknown cause:** find it now.
+   - **Bigger than reported:** ask first.
+   - **Behavior bug:** also add a small test in `visual/interactions.spec.ts`, so later reviews catch it for free.
+3. **Check:** run the step 2 checks for the files you fixed, choosing the row and sample again from the fixes. Read your diff and look at the affected screenshots, and correct any fix that doesn't work. Don't start the reviewers again.
+4. **Reply** in a few lines: what was fixed (number and file), whether the checks passed, and which numbers are still open. Keep the same numbers throughout; a new problem gets the next one.
+
+After the first fixes, add one line: the fixes are unstaged, so `git diff -- <fixed files>` shows them and `git add -- <fixed files>` accepts them. If the user wants to drop a fix, undo only your own edits.
