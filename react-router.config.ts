@@ -25,6 +25,11 @@ export default {
   // build/client. Routes must not export `action` or `headers`.
   ssr: false,
   async prerender({ getStaticPaths }) {
-    return [...getStaticPaths(), ...companySlugs().map((s) => `/experience/${s}`), ...projectPaths()];
+    const paths = [...getStaticPaths(), ...companySlugs().map((s) => `/experience/${s}`), ...projectPaths()];
+
+    // GitHub Pages adds a trailing slash, and the router then loads `<path>/_.data` instead of `<path>.data`.
+    const pathsWithSlash = paths.filter((path) => path !== "/").map((path) => `${path}/`);
+
+    return [...paths, ...pathsWithSlash];
   },
 } satisfies Config;
