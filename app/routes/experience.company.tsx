@@ -41,7 +41,7 @@ function Tags({ project }: { project: CompanyProject }) {
 // "Feature card"). Listed before the other cards.
 function FeatureCard({ project, href }: { project: CompanyProject; href: string }) {
   return (
-    <article className={cls.cardStatic}>
+    <article data-component="FeatureCard" className={cls.cardStatic}>
       <div className="flex flex-col md:flex-row md:items-baseline md:justify-between md:gap-4">
         <h3 className={cls.h3}>
           <Link to={href} className={`hover:text-accent ${focusRing}`}>
@@ -75,7 +75,7 @@ function FeatureCard({ project, href }: { project: CompanyProject; href: string 
 function ProjectCard({ project }: { project: CompanyProject }) {
   if (project.href) return <FeatureCard project={project} href={project.href} />;
   return (
-    <article className={`${cls.cardStatic} grid gap-5 ${project.cover ? "md:grid-cols-[1fr_200px]" : ""}`}>
+    <article data-component="ProjectCard" className={`${cls.cardStatic} grid gap-5 ${project.cover ? "md:grid-cols-[1fr_200px]" : ""}`}>
       {project.cover && project.coverSize && (
         <div className="md:order-last">
           <ZoomableImage
@@ -136,7 +136,7 @@ export default function CompanyPage({ loaderData }: Route.ComponentProps) {
         <span aria-current="page">{name}</span>
       </nav>
 
-      <header className="mt-6 flex gap-4">
+      <header data-component="CompanyHeader" className="mt-6 flex gap-4">
         {company.logo && (
           <img src={company.logo} alt="" width={40} height={40} className={`mt-1 shrink-0 ${cls.companyLogo}`} />
         )}
@@ -158,7 +158,7 @@ export default function CompanyPage({ loaderData }: Route.ComponentProps) {
         ))}
       </ul>
 
-      <section aria-labelledby="projects" className={cls.section}>
+      <section data-component="CompanyProjects" aria-labelledby="projects" className={cls.section}>
         <h2 id="projects" className={cls.h2}>
           Projects
         </h2>
@@ -179,7 +179,7 @@ export default function CompanyPage({ loaderData }: Route.ComponentProps) {
       )}
 
       {company.hackathons.length > 0 && (
-        <section aria-labelledby="hackathons" className={cls.section}>
+        <section data-component="CompanyHackathons" aria-labelledby="hackathons" className={cls.section}>
           <h2 id="hackathons" className={cls.h2}>
             Hackathons
           </h2>

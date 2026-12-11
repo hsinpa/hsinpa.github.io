@@ -4,10 +4,13 @@ import { cls, focusRing } from "./ui";
 const footerLink = `inline-block py-2 hover:text-ink ${focusRing}`;
 
 export function SiteFooter() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="border-t border-line py-8 text-sm text-muted">
+    <footer data-component="SiteFooter" className="border-t border-line py-8 text-sm text-muted">
       <div className={`${cls.container} flex flex-col gap-2 md:flex-row md:items-center md:justify-between`}>
-        <p>© {new Date().getFullYear()} Paul Hsin</p>
+        {/* After New Year the visitor's year differs from the one in the pre-rendered HTML. */}
+        <p suppressHydrationWarning>© {year} Paul Hsin</p>
         <ul className="flex flex-wrap gap-x-6">
           <li>
             <a href={`mailto:${CONTACT.email}`} className={footerLink}>

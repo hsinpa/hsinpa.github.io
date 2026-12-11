@@ -309,4 +309,5 @@ Print styles: hide the nav and footer, use a white background with black text, s
 - [ ] Nothing depends on hover alone.
 - [ ] Keyboard navigable with a visible focus.
 - [ ] No layout shift from images or fonts.
+- [ ] New components and page sections have a `data-component` name (`PAGE_DESIGN.md` §8).
 - [ ] `pnpm typecheck` passes.

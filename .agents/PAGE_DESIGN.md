@@ -283,4 +283,19 @@ Before writing a new component or helper, check this list. If one here almost fi
 | `withSize` | `app/lib/content.server.ts` | Read an image's width and height from `public/` at build time, so every `<img>` gets fixed dimensions |
 | `.markdown` | `app/app.css` | Wrapper class for rendered Markdown HTML (spacing, links, lists, inline code) |
 
+### Component names
+
+React names don't reach the browser, so each component carries its name in the HTML. The visual review uses it to screenshot only that component (`SHOTS` in `visual/shotPlan.ts`).
+
+```tsx
+export function HackathonCard(…) {
+  return <article data-component="HackathonCard" className={…}>
+```
+
+- **Required** on the outermost element of every component exported from `app/components/`, of every card, and of every main section of a route (`Hero`, `SelectedWork`, `ProjectTldr`).
+- The value is exactly the React component name. A section written directly in a route gets a PascalCase name of its own.
+- Each name belongs to one component or section. Rename it together with the component.
+- **Not needed** for components without an element of their own (`InlineLinks`), ones that start hidden (`Lightbox`), and small private helpers (`Tags`, `ArrowLink`): the review captures their parent.
+- Only for the visual review: never use it for styling or behavior.
+
 The layer-2 `ProjectCard` is still local to `app/routes/experience.company.tsx`. Move it to `app/components/` once a second page needs it.

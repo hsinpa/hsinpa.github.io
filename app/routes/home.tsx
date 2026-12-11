@@ -229,7 +229,7 @@ export default function Home() {
   return (
     <main id="main" className={`${cls.container} ${cls.pageTop}`}>
       {/* 1. Hero */}
-      <section aria-labelledby="hero-name">
+      <section data-component="Hero" aria-labelledby="hero-name">
         <h1 id="hero-name" className={cls.heroName}>
           Paul Hsin
         </h1>
@@ -253,7 +253,12 @@ export default function Home() {
 
       {/* 2. Experience (right after the hero): the top level of the experience pages (there is no /experience route).
           The header nav and company-page breadcrumbs link here via /#experience. */}
-      <section id="experience" aria-labelledby="experience-heading" className={`scroll-mt-20 ${cls.sectionTight}`}>
+      <section
+        data-component="Experience"
+        id="experience"
+        aria-labelledby="experience-heading"
+        className={`scroll-mt-20 ${cls.sectionTight}`}
+      >
         <SectionHeader
           id="experience-heading"
           title="Experience"
@@ -328,7 +333,7 @@ export default function Home() {
           })}
         </ol>
 
-        <div className={`mt-12 ${cls.sideBox}`}>
+        <div data-component="SideProjects" className={`mt-12 ${cls.sideBox}`}>
           <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4">
             <div>
               <p className={cls.eyebrow}>Outside work</p>
@@ -367,7 +372,7 @@ export default function Home() {
       </section>
 
       {/* 3. Selected work */}
-      <section aria-labelledby="selected-work" className={cls.section}>
+      <section data-component="SelectedWork" aria-labelledby="selected-work" className={cls.section}>
         <SectionHeader id="selected-work" title="Selected work" />
         <ul className={`mt-6 ${cls.cardGrid}`}>
           {SELECTED_WORK.map((w) => (
@@ -397,7 +402,7 @@ export default function Home() {
       </section>
 
       {/* 4. About: last, for readers who want the background story after the work itself. */}
-      <section aria-labelledby="about" className={cls.section}>
+      <section data-component="About" aria-labelledby="about" className={cls.section}>
         <div className="max-w-[68ch]">
           <h2 id="about" className={cls.h2}>
             About

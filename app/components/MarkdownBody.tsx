@@ -1,97 +1,74 @@
-import type { MermaidConfig } from "mermaid";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
+import { isPlainLeftClick } from "./isPlainLeftClick";
+import { Lightbox } from "./Lightbox";
+import { renderMermaidDiagrams } from "./mermaidDiagrams";
 import { cls } from "./ui";
 
-// Diagram theme in the site's palette (UI_DESIGN.md §2, §5 "Mermaid diagram"). Mermaid needs hex values.
-const MERMAID_CONFIG: MermaidConfig = {
-  startOnLoad: false,
-  theme: "base",
-  fontFamily: "Inter, ui-sans-serif, sans-serif",
-  themeVariables: {
-    primaryColor: "#ffffff", // paper: node fill
-    primaryBorderColor: "#e4e4e7", // line
-    primaryTextColor: "#18181b", // ink
-    lineColor: "#1d4ed8", // accent: edges and arrows
-    clusterBkg: "#ffffff",
-    clusterBorder: "#e4e4e7",
-    edgeLabelBackground: "#ffffff",
-    dropShadow: "none", // borders, not shadows (UI_DESIGN.md §3)
-  },
-};
-
-// Markdown HTML rendered at build time (content.server.ts runs only during prerender; nothing runs
-// on GitHub Pages) with the image lightbox added to its figures.
-// Each figure is a link to its image (data-zoom), so without JS a click still opens the file.
-// With JS one shared dialog shows the image full size, like ZoomableImage (UI_DESIGN.md §5 "Figure").
+// The HTML comes from content.server.ts at build time, so its figures and videos can't be React components.
 export function MarkdownBody({ html, className }: { html: string; className: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const full = useRef<HTMLImageElement>(null);
-  const root = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const lightbox = useRef<HTMLDialogElement>(null);
+  const lightboxImage = useRef<HTMLImageElement>(null);
 
-  // Mermaid blocks: imported only when the page has one, then each source is replaced by its SVG.
   useEffect(() => {
-    const boxes = Array.from(root.current?.querySelectorAll<HTMLElement>(".mermaid") ?? []);
-    if (boxes.length === 0) return;
-    let cancelled = false;
-    import("mermaid").then(async ({ default: mermaid }) => {
-      mermaid.initialize(MERMAID_CONFIG);
-      await document.fonts.ready; // labels are measured while rendering: the web font must be there first
-      for (const [i, box] of boxes.entries()) {
-        const source = box.querySelector("code")?.textContent;
-        if (cancelled || !source) continue;
-        try {
-          const { svg } = await mermaid.render(`mermaid-${i}-${Date.now()}`, source);
-          if (cancelled) continue;
-          box.innerHTML = svg;
-          // On narrow screens scroll inside the box instead of shrinking the text until it is unreadable.
-          const el = box.querySelector("svg");
-          if (el) el.style.minWidth = `${el.viewBox.baseVal.width * 0.85}px`;
-        } catch {
-          // Leave the source as a code block if the diagram fails to render.
-        }
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
+    if (!body.current) return;
+
+    const controller = new AbortController();
+    renderMermaidDiagrams(body.current, controller.signal);
+
+    return () => controller.abort();
   }, [html]);
+
+  function openLightbox(image: HTMLImageElement) {
+    if (!lightbox.current || !lightboxImage.current) return;
+
+    lightboxImage.current.src = image.src;
+    lightboxImage.current.alt = image.alt;
+
+    lightbox.current.setAttribute("aria-label", image.alt);
+    lightbox.current.showModal();
+  }
+
+  function handleClick(event: MouseEvent) {
+    if (!isPlainLeftClick(event)) return;
+
+    const clicked = event.target as HTMLElement;
+    const videoLink = clicked.closest<HTMLAnchorElement>("a[data-youtube]");
+    const figureImage = clicked.closest("a[data-zoom]")?.querySelector("img");
+
+    if (videoLink) {
+      event.preventDefault();
+      playYoutubeVideo(videoLink);
+    } else if (figureImage) {
+      event.preventDefault();
+      openLightbox(figureImage);
+    }
+  }
 
   return (
     <>
       <div
-        ref={root}
+        data-component="MarkdownBody"
+        ref={body}
         className={`markdown ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
-        onClick={(e) => {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // keep "open in new tab"
-          const video = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-youtube]");
-          if (video) {
-            // YouTube facade: load the player only now (UI_DESIGN.md §5 "Embed").
-            e.preventDefault();
-            const iframe = document.createElement("iframe");
-            iframe.src = `https://www.youtube-nocookie.com/embed/${video.dataset.youtube}?autoplay=1`;
-            iframe.title = video.dataset.title ?? "YouTube video";
-            iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-            iframe.allowFullscreen = true;
-            video.replaceWith(iframe);
-            return;
-          }
-          const img = (e.target as HTMLElement).closest("a[data-zoom]")?.querySelector("img");
-          if (!img || !dialog.current || !full.current) return;
-          e.preventDefault();
-          full.current.src = img.src;
-          full.current.alt = img.alt;
-          dialog.current.setAttribute("aria-label", img.alt);
-          dialog.current.showModal();
-        }}
+        onClick={handleClick}
       />
-      <dialog
-        ref={dialog}
-        className={`cursor-zoom-out ${cls.lightbox}`}
-        onClick={() => dialog.current?.close()} // any click closes: on the image or the backdrop
-      >
-        <img ref={full} alt="" className={cls.lightboxImage} />
-      </dialog>
+
+      <Lightbox ref={lightbox}>
+        <img ref={lightboxImage} alt="" className={cls.lightboxImage} />
+      </Lightbox>
     </>
   );
+}
+
+function playYoutubeVideo(link: HTMLAnchorElement) {
+  const player = document.createElement("iframe");
+
+  player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1`;
+  player.title = link.dataset.title ?? "YouTube video";
+  player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  player.allowFullscreen = true;
+
+  link.replaceWith(player);
 }
