@@ -8,6 +8,7 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
+import type { Crumb } from "../components/Breadcrumb";
 
 export type ProjectLinks = Partial<
   Record<"website" | "store" | "video" | "github" | "demo" | "slides" | "projects", string>
@@ -42,11 +43,13 @@ export type Hackathon = {
   tags: string[];
   images: ContentImage[];
   links?: ProjectLinks;
+  company?: Crumb; // on /projects: the company whose colleagues joined
 };
 
 export type Metric = { value: string; label: string };
 
 // A layer-3 page: app/content/experience/<company>/<slug>.md (PAGE_DESIGN.md §3, §6).
+// For a ViewSonic team the company slug has two parts: "viewsonic/universe".
 export type ProjectPage = {
   slug: string;
   companySlug: string;
@@ -62,6 +65,7 @@ export type ProjectPage = {
   metrics: Metric[];
   links?: ProjectLinks;
   status?: string;
+  order?: number; // only sorts projects with the same period
   html: string;
 };
 
@@ -69,30 +73,40 @@ export type Company = {
   slug: string;
   name: string;
   team?: string;
-  role: string;
+  title: string; // "HTC — Viveport"
+  crumbs: Crumb[]; // from the company down to this page; the last one is this page
+  role?: string;
   period: { start: string; end: string };
   location: string;
   logo?: string;
   summary: string;
   tags: string[];
   order: number;
+  teams: CompanyProject[]; // one card per team, when the company is split into teams
   projects: CompanyProject[];
   hackathons: Hackathon[];
   html: string; // the intro: body before its first "## " heading
   sectionsHtml: string; // write-up sections after Projects: the body from its first "## " heading on
 };
 
-const companyFiles = import.meta.glob<string>("../content/experience/*/_company.md", {
+const companyFiles = import.meta.glob<string>("../content/experience/**/_company.md", {
   query: "?raw",
   import: "default",
   eager: true,
 });
 
-const projectFiles = import.meta.glob<string>(["../content/experience/*/*.md", "!**/_company.md"], {
+const projectFiles = import.meta.glob<string>(["../content/experience/**/*.md", "!**/_company.md"], {
   query: "?raw",
   import: "default",
   eager: true,
 });
+
+// "../content/experience/viewsonic/universe/_company.md" -> ["viewsonic/universe", "_company"]
+function splitContentPath(path: string): [companySlug: string, file: string] {
+  const parts = path.replace("../content/experience/", "").replace(/\.md$/, "").split("/");
+  const file = parts.pop()!;
+  return [parts.join("/"), file];
+}
 
 function splitFrontmatter(raw: string): { data: unknown; body: string } {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
@@ -162,8 +176,14 @@ function rehypeMermaid() {
 
 // A paragraph that is only `::embed{src="…" title="…" ratio="16/9"}` becomes an embed box (PAGE_DESIGN.md §6).
 // YouTube gets a click-to-load facade: a thumbnail linking to the video, which MarkdownBody swaps for
-// the player on click. The thumbnail (maxresdefault) exists only for videos uploaded in HD. Other allow-listed hosts get a lazy iframe; anything else renders as a plain link.
+// the player on click. Other allow-listed hosts get a lazy iframe; anything else renders as a plain link.
 const EMBED_HOSTS = ["hsinpa.github.io", "docs.google.com", "itch.io"];
+
+// maxresdefault exists only for videos uploaded in HD; `thumb="sd"` picks one every video has.
+const YOUTUBE_THUMBS: Record<string, string> = {
+  hd: "maxresdefault",
+  sd: "sddefault",
+};
 
 function youtubeId(url: URL): string | undefined {
   if (url.hostname === "youtu.be") return url.pathname.slice(1) || undefined;
@@ -191,7 +211,8 @@ function rehypeEmbeds() {
       const url = URL.canParse(src) ? new URL(src) : undefined;
       const id = url && youtubeId(url);
       if (id) {
-        const thumb = el("img", { src: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, alt: "", loading: "lazy" }, []);
+        const thumbFile = YOUTUBE_THUMBS[attrs.thumb ?? "hd"] ?? YOUTUBE_THUMBS.hd;
+        const thumb = el("img", { src: `https://i.ytimg.com/vi/${id}/${thumbFile}.jpg`, alt: "", loading: "lazy" }, []);
         const play = el("span", { className: ["embed-play"], ariaHidden: "true" }, []);
         const link = el(
           "a",
@@ -244,15 +265,20 @@ function withSize(img: { src: string; alt: string }): ContentImage {
   return { ...img, width, height };
 }
 
+function byPeriodThenOrder(a: ProjectPage, b: ProjectPage): number {
+  const last = Number.MAX_SAFE_INTEGER;
+  return byPeriodDesc(a, b) || (a.order ?? last) - (b.order ?? last);
+}
+
 function loadProjectPages(): ProjectPage[] {
   return Object.entries(projectFiles)
     .map(([path, raw]) => {
-      const [companySlug, file] = path.split("/").slice(-2);
+      const [companySlug, slug] = splitContentPath(path);
       const { data, body } = splitFrontmatter(raw);
       const fm = data as Omit<ProjectPage, "slug" | "companySlug" | "html"> & { draft?: boolean };
       return { fm, page: {
         ...fm,
-        slug: file.replace(/\.md$/, ""),
+        slug,
         companySlug,
         period: String(fm.period),
         tldr: fm.tldr ?? [],
@@ -264,7 +290,7 @@ function loadProjectPages(): ProjectPage[] {
     })
     .filter(({ fm }) => !fm.draft) // draft: true is not built (PAGE_DESIGN.md §6)
     .map(({ page }) => page)
-    .sort(byPeriodDesc);
+    .sort(byPeriodThenOrder);
 }
 
 const projectPages = loadProjectPages();
@@ -279,18 +305,44 @@ function cardFor(page: ProjectPage): CompanyProject {
   };
 }
 
+// The card for a team that has its own folder.
+function teamCardFor(team: Company): CompanyProject {
+  return {
+    title: team.team ?? team.name,
+    period: `${team.period.start} – ${team.period.end}`,
+    summary: team.summary,
+    role: team.role,
+    tags: team.tags,
+    images: [],
+    href: `/experience/${team.slug}`,
+  };
+}
+
+function crumbsFor(slug: string, name: string, team: string | undefined, title: string): Crumb[] {
+  const page = { label: title, href: `/experience/${slug}` };
+  const isTeamPage = slug.includes("/");
+  if (!isTeamPage) return [page];
+
+  const companyPage = { label: name, href: `/experience/${slug.split("/")[0]}` };
+  return [companyPage, { ...page, label: team ?? title }];
+}
+
 function loadCompanies(): Company[] {
-  return Object.entries(companyFiles)
+  const loaded = Object.entries(companyFiles)
     .map(([path, raw]) => {
-      const slug = path.split("/").at(-2)!;
+      const [slug] = splitContentPath(path);
       const { data, body } = splitFrontmatter(raw);
-      const fm = data as Omit<Company, "slug" | "html" | "sectionsHtml">;
+      const fm = data as Omit<Company, "slug" | "title" | "crumbs" | "html" | "sectionsHtml">;
+      const title = fm.team ? `${fm.name} — ${fm.team}` : fm.name;
       const split = body.search(/^## /m); // intro | write-up sections (PAGE_DESIGN.md §3 layer 2)
       const intro = split < 0 ? body : body.slice(0, split);
       const sections = split < 0 ? "" : body.slice(split);
       return {
         ...fm,
         slug,
+        title,
+        crumbs: crumbsFor(slug, fm.name, fm.team, title),
+        teams: (fm.teams ?? []).map((t): CompanyProject => ({ ...t, period: String(t.period), images: [] })),
         period: { start: String(fm.period.start), end: String(fm.period.end) },
         projects: (fm.projects ?? [])
           .map((p): CompanyProject => ({
@@ -304,20 +356,28 @@ function loadCompanies(): Company[] {
           .map((p) => (p.role === fm.role ? { ...p, role: undefined } : p))
           // Projects with a layer-3 page first (feature cards), then the rest; each newest first.
           .sort((a, b) => Number(!!b.href) - Number(!!a.href) || byPeriodDesc(a, b)),
-        hackathons: ((fm as { hackathons?: Hackathon[] }).hackathons ?? [])
-          .map((h) => ({ ...h, period: String(h.period), images: (h.images ?? []).map(withSize) }))
-          .sort(byPeriodDesc),
+        hackathons: loadHackathons((fm as { hackathons?: Hackathon[] }).hackathons).sort(byPeriodDesc),
         html: renderMarkdown(intro),
         sectionsHtml: sections.trim() ? renderMarkdown(sections) : "",
       };
     })
     .sort((a, b) => a.order - b.order);
+
+  return loaded.map((company) => {
+    const teamPages = loaded.filter((c) => c.slug.startsWith(`${company.slug}/`));
+    return { ...company, teams: [...company.teams, ...teamPages.map(teamCardFor)].sort(byPeriodDesc) };
+  });
 }
 
 const companies = loadCompanies();
 
 export function getCompanies(): Company[] {
   return companies;
+}
+
+// Route params -> company slug. Only ViewSonic's team routes have a `team` param.
+export function companySlugFrom(params: { company?: string; team?: string }): string {
+  return params.team ? `viewsonic/${params.team}` : (params.company ?? "");
 }
 
 export function getCompany(slug: string): Company | undefined {
@@ -332,9 +392,123 @@ export function getProjectPage(companySlug: string, slug: string) {
   if (!company || index < 0) return undefined;
   const link = (p?: ProjectPage) => (p ? { title: p.title, href: `/experience/${companySlug}/${p.slug}` } : undefined);
   return {
-    company: { slug: company.slug, name: company.team ? `${company.name} — ${company.team}` : company.name },
+    company: { slug: company.slug, title: company.title, crumbs: company.crumbs },
     project: siblings[index],
     prev: link(siblings[index - 1]),
     next: link(siblings[index + 1]),
+  };
+}
+
+// A side project: app/content/projects/<slug>.md (PAGE_DESIGN.md §5, §6).
+// The /projects section a side project is listed in (PAGE_DESIGN.md §5).
+export type ProjectSection = "tech-demo" | "outsourcing";
+
+export type SideProject = {
+  slug: string;
+  section: ProjectSection;
+  title: string;
+  summary: string;
+  date: string;
+  category: string;
+  tags: string[];
+  cover?: string;
+  links?: ProjectLinks;
+  html: string;
+};
+
+const sideProjectFiles = import.meta.glob<string>(["../content/projects/*.md", "!**/_*.md"], {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function sideProjectSlug(path: string): string {
+  return path.replace("../content/projects/", "").replace(/\.md$/, "");
+}
+
+function loadSideProject(path: string, raw: string): SideProject & { draft?: boolean } {
+  const { data, body } = splitFrontmatter(raw);
+  const fm = data as Omit<SideProject, "slug" | "html"> & { draft?: boolean };
+
+  return {
+    ...fm,
+    slug: sideProjectSlug(path),
+    date: String(fm.date),
+    tags: fm.tags ?? [],
+    html: renderMarkdown(body),
+  };
+}
+
+function byDateDesc(a: SideProject, b: SideProject): number {
+  return byPeriodDesc({ period: a.date }, { period: b.date });
+}
+
+const sideProjects = Object.entries(sideProjectFiles)
+  .map(([path, raw]) => loadSideProject(path, raw))
+  .filter((project) => !project.draft)
+  .sort(byDateDesc);
+
+// One side project and its neighbours on /projects (newest first).
+export function getSideProject(slug: string) {
+  const index = sideProjects.findIndex((p) => p.slug === slug);
+  if (index < 0) return undefined;
+
+  const link = (p?: SideProject) => (p ? { title: p.title, href: `/projects/${p.slug}` } : undefined);
+
+  return {
+    project: sideProjects[index],
+    prev: link(sideProjects[index - 1]),
+    next: link(sideProjects[index + 1]),
+  };
+}
+
+// The /projects card for a side project: it has its own page, so it shows as a feature card.
+function sideProjectCard(project: SideProject): CompanyProject {
+  const { title, date, summary, tags, cover, links } = project;
+
+  return {
+    title, summary, tags, cover, links,
+    period: date,
+    coverSize: cover ? withSize({ src: cover, alt: "" }) : undefined,
+    images: [],
+    href: `/projects/${project.slug}`,
+  };
+}
+
+const gameJamsFile = import.meta.glob<string>("../content/projects/_game-jams.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+function loadHackathons(list: Hackathon[] = []): Hackathon[] {
+  return list.map((h) => ({ ...h, period: String(h.period), images: (h.images ?? []).map(withSize) }));
+}
+
+// Personal game jams, plus the hackathons on company pages with a link back to the company.
+function loadGameJams(): { html: string; hackathons: Hackathon[] } {
+  const [raw = ""] = Object.values(gameJamsFile);
+  const { data, body } = splitFrontmatter(raw);
+  const personal = loadHackathons((data as { hackathons?: Hackathon[] }).hackathons);
+
+  const withColleagues = companies.flatMap((company) =>
+    company.hackathons.map((h) => ({ ...h, company: { label: company.name, href: `/experience/${company.slug}` } })),
+  );
+
+  return {
+    html: body.trim() ? renderMarkdown(body) : "",
+    hackathons: [...withColleagues, ...personal].sort(byPeriodDesc),
+  };
+}
+
+// The cards of each /projects section, newest first.
+export function getSideProjectSections() {
+  const cardsIn = (section: ProjectSection) =>
+    sideProjects.filter((project) => project.section === section).map(sideProjectCard);
+
+  return {
+    techDemos: cardsIn("tech-demo"),
+    outsourcing: cardsIn("outsourcing"),
+    gameJams: loadGameJams(),
   };
 }

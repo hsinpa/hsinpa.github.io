@@ -137,7 +137,6 @@ Large screens do not stretch content: the container and reading column keep thei
 | Metric row | Stacked, or 2 per row | Up to 3 in a row |
 | Prev / next | Stacked full width | Side by side (`md:grid-cols-2`) |
 | Code block, table, Mermaid | Full width, scroll horizontally inside their own box | Same, rarely needs to scroll |
-| Filter tags | One row that scrolls horizontally (`flex gap-2 overflow-x-auto`), or wraps | Wraps |
 | Embed / iframe | Full width, keeps its aspect ratio | Same, capped by the container |
 
 #### Rules
@@ -224,7 +223,6 @@ Use these class strings exactly. If an element needs something not listed here, 
 | Logo placeholder (entry without a logo) | company logo classes + `grid place-items-center font-mono text-xs text-muted`, content `</>`, `aria-hidden="true"` |
 | Tag | `inline-flex items-center rounded-md bg-accent/10 px-2 py-0.5 font-mono text-xs text-accent` |
 | Tag, neutral | `inline-flex items-center rounded-md border border-line px-2 py-0.5 font-mono text-xs text-muted` |
-| Filter tag, selected | tag classes + `ring-1 ring-accent` |
 | TL;DR box | `rounded-lg bg-ink/4 p-5` (label as eyebrow, bullets as body text) |
 | Side box (Personal projects after the experience timeline) | `rounded-lg bg-ink/4 p-5 md:p-6` (`cls.sideBox`): eyebrow, item title with mono-meta period, body summary, metric row (3), 3 thumbnails: on phones compact rows (`grid gap-3`, each item `grid grid-cols-[7rem_1fr] items-center gap-3`: small thumbnail left, title + mono meta right) so the box stays short; from `sm:` 3 columns (`sm:grid-cols-3 sm:gap-4`, item `sm:block`, title + mono meta under the thumbnail). Thumbnails are `cls.thumb` inside `ZoomableImage`, so a click opens the lightbox. Metric labels get `hyphens-auto` (no `break-words`, which splits words without a hyphen) so a long word ("outsourcing") can't run into the next column at 320px, arrow link with `mt-4` |
 | Callout | `rounded-r-lg border-l-4 border-accent bg-accent/10 px-5 py-4` |

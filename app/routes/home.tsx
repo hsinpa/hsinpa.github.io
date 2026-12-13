@@ -34,7 +34,7 @@ const SELECTED_WORK = [
     summary:
       "Cut firmware download cost about 25% and added scheduled, geographic rollout rules to a NestJS rewrite.",
     tags: ["NestJS", "PostgreSQL", "CloudFront", "Terraform"],
-    href: "/experience/viewsonic-infrastructure/firmware-ota",
+    href: "/experience/viewsonic/infrastructure/firmware-ota",
   },
   {
     title: "Device logger pipeline on AWS",
@@ -43,7 +43,7 @@ const SELECTED_WORK = [
     summary:
       "A shared, cost-controlled log pipeline: Cognito → Firehose → S3 Parquet → Athena, managed with Terraform.",
     tags: ["AWS", "Firehose", "Athena", "Terraform"],
-    href: "/experience/viewsonic-infrastructure/logger-system",
+    href: "/experience/viewsonic/infrastructure/logger-system",
   },
   {
     title: "Pull request review agent",
@@ -51,7 +51,7 @@ const SELECTED_WORK = [
     year: "2025",
     summary: "An LLM agent that reviews diffs against team rules and architecture context before a human does.",
     tags: ["LLM", "Agents", "GitHub API"],
-    href: "/experience/viewsonic-generative-ai/pull-request-agent",
+    href: "/experience/viewsonic/generative-ai/pull-request-agent",
   },
   {
     title: "Video conference inside a Unity metaverse",
@@ -59,12 +59,13 @@ const SELECTED_WORK = [
     year: "2022",
     summary: "A WebRTC conference on self-hosted Janus servers that replaced a costly third-party service.",
     tags: ["Unity (C#)", "WebRTC", "Janus"],
-    href: "/experience/viewsonic-universe/video-conference",
+    href: "/experience/viewsonic/universe/video-conference",
   },
 ];
 
 type ExperienceEntry = {
   company: string;
+  href: string;
   location: string;
   logo: string | null;
   teams: {
@@ -82,6 +83,7 @@ type ExperienceEntry = {
 const EXPERIENCE: ExperienceEntry[] = [
   {
     company: "ViewSonic",
+    href: "/experience/viewsonic",
     location: "Taiwan",
     logo: "/images/logo/viewsonic_logo.jpg",
     teams: [
@@ -89,9 +91,9 @@ const EXPERIENCE: ExperienceEntry[] = [
         title: "Infrastructure",
         role: "Senior Software Engineer",
         period: "2025 – 2026",
-        summary: "Moved firmware OTA to a NestJS rewrite on CloudFront and built a shared device-log pipeline on AWS.",
-        stack: ["NestJS", "Terraform", "AWS", "Claude Code"],
-        href: "/experience/viewsonic-infrastructure",
+        summary: "Moved firmware OTA to a NestJS rewrite on CloudFront, built a shared device-log pipeline on AWS, then worked on the IFP's Android launcher.",
+        stack: ["NestJS", "Terraform", "AWS", "Android", "Claude Code"],
+        href: "/experience/viewsonic/infrastructure",
       },
       {
         title: "Generative AI",
@@ -99,7 +101,7 @@ const EXPERIENCE: ExperienceEntry[] = [
         period: "2024 – 2025",
         summary: "Built LLM agents for pull request review, teaching and quiz generation, and Vulkan super resolution for AirSync.",
         stack: ["LangGraph", "RAG", "Vulkan"],
-        href: "/experience/viewsonic-generative-ai",
+        href: "/experience/viewsonic/generative-ai",
       },
       {
         title: "UNIVERSE",
@@ -107,12 +109,13 @@ const EXPERIENCE: ExperienceEntry[] = [
         period: "2021 – 2023",
         summary: "Laid the architecture of a Unity metaverse classroom, with a WebRTC video conference and an interior editor.",
         stack: ["Unity (C#)", "WebRTC"],
-        href: "/experience/viewsonic-universe",
+        href: "/experience/viewsonic/universe",
       },
     ],
   },
   {
     company: "HTC",
+    href: "/experience/htc",
     location: "Taiwan",
     logo: "/images/logo/htc_logo.png",
     teams: [
@@ -128,6 +131,7 @@ const EXPERIENCE: ExperienceEntry[] = [
   },
   {
     company: "Wrainbo",
+    href: "/experience/wrainbo",
     location: "Taiwan · Dreamit Ventures, Philadelphia",
     logo: "/images/logo/wrainbo_logo.png",
     teams: [
@@ -142,6 +146,7 @@ const EXPERIENCE: ExperienceEntry[] = [
   },
   {
     company: "Bull-B Tech",
+    href: "/experience/bull-b-tech",
     location: "Hong Kong",
     logo: "/images/logo/bullb-tech-mark.png",
     teams: [
@@ -191,7 +196,7 @@ const SIDE_PROJECTS = {
   highlights: [
     { src: "/images/projects/katachi.jpg", alt: "A 3D scene with brick pillars, trees and shadows", title: "Katachi", meta: "WebGL 1.0 engine · 2021" },
     { src: "/images/projects/depth-image.jpg", alt: "A photo of a cat turned into a 3D mesh from a predicted depth map", title: "3D image from depth", meta: "Computer vision · 2020" },
-    { src: "/images/projects/ggj-2023-winter-worm.jpg", alt: "Game screen of a leaf with veins and spreading cells", title: "Winter Worm Summer Grass", meta: "Global Game Jam · 2023" },
+    { src: "/images/projects/game-jams/ggj-2023-winter-worm.jpg", alt: "Game screen of a leaf with veins and spreading cells", title: "Winter Worm Summer Grass", meta: "Global Game Jam · 2023" },
   ],
 };
 
@@ -287,7 +292,11 @@ export default function Home() {
                       </span>
                     )}
                     <div className="min-w-0">
-                      <h3 className={cls.timelineCompanyName}>{c.company}</h3>
+                      <h3 className={cls.timelineCompanyName}>
+                        <Link to={c.href} className={`hover:text-accent ${focusRing}`}>
+                          {c.company}
+                        </Link>
+                      </h3>
                       <p className={cls.meta}>{c.location}</p>
                       <p className={`md:hidden ${cls.monoMeta}`}>
                         {span.label} · {span.length}

@@ -6,7 +6,6 @@ import { cls, focusRing } from "./ui";
 const NAV = [
   { to: "/#experience", section: "/experience/", label: "Experience" },
   { to: "/projects", section: "/projects", label: "Projects" },
-  { to: "/sharing", section: "/sharing", label: "Sharing" },
 ];
 
 export function SiteHeader() {

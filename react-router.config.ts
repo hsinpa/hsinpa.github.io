@@ -1,22 +1,36 @@
 import { readdirSync, readFileSync } from "node:fs";
 import type { Config } from "@react-router/dev/config";
 
-// One layer-2 page per folder in app/content/experience/ that has a _company.md.
-function companySlugs(): string[] {
-  return readdirSync("app/content/experience", { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .filter((d) => readdirSync(`app/content/experience/${d.name}`).includes("_company.md"))
-    .map((d) => d.name);
+const CONTENT = "app/content/experience";
+
+// "htc/viveport-video.md", "viewsonic/universe/_company.md", …
+const contentFiles = readdirSync(CONTENT, { recursive: true })
+  .map((file) => String(file).replaceAll("\\", "/"))
+  .filter((file) => file.endsWith(".md"));
+
+// One page per folder that has a _company.md: a company, or a team of a company split into teams.
+function companyPaths(): string[] {
+  return contentFiles
+    .filter((file) => file.endsWith("/_company.md"))
+    .map((file) => `/experience/${file.replace("/_company.md", "")}`);
 }
 
-// One layer-3 page per other .md file in a company folder (draft files are not built).
+// One layer-3 page per other .md file (draft files are not built).
 function projectPaths(): string[] {
-  return companySlugs().flatMap((c) =>
-    readdirSync(`app/content/experience/${c}`)
-      .filter((f) => f.endsWith(".md") && f !== "_company.md")
-      .filter((f) => !/^draft:\s*true\s*$/m.test(readFileSync(`app/content/experience/${c}/${f}`, "utf8")))
-      .map((f) => `/experience/${c}/${f.replace(/\.md$/, "")}`),
-  );
+  return contentFiles
+    .filter((file) => !file.endsWith("/_company.md"))
+    .filter((file) => !/^draft:\s*true\s*$/m.test(readFileSync(`${CONTENT}/${file}`, "utf8")))
+    .map((file) => `/experience/${file.replace(/\.md$/, "")}`);
+}
+
+// One page per side project in app/content/projects (draft files are not built).
+function sideProjectPaths(): string[] {
+  const folder = "app/content/projects";
+
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".md") && !file.startsWith("_")) // _game-jams.md is data for /projects
+    .filter((file) => !/^draft:\s*true\s*$/m.test(readFileSync(`${folder}/${file}`, "utf8")))
+    .map((file) => `/projects/${file.replace(/\.md$/, "")}`);
 }
 
 export default {
@@ -25,7 +39,7 @@ export default {
   // build/client. Routes must not export `action` or `headers`.
   ssr: false,
   async prerender({ getStaticPaths }) {
-    const paths = [...getStaticPaths(), ...companySlugs().map((s) => `/experience/${s}`), ...projectPaths()];
+    const paths = [...getStaticPaths(), ...companyPaths(), ...projectPaths(), ...sideProjectPaths()];
 
     // GitHub Pages adds a trailing slash, and the router then loads `<path>/_.data` instead of `<path>.data`.
     const pathsWithSlash = paths.filter((path) => path !== "/").map((path) => `${path}/`);

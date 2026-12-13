@@ -18,16 +18,17 @@ For colors, typography, Tailwind classes and components, see `UI_DESIGN.md`. Com
 | `/` | Home; its Experience section (`/#experience`) is layer 1, the company list |
 | `/experience/:company` | Layer 2: projects and tasks at one company |
 | `/experience/:company/:project` | Layer 3: project detail |
-| `/projects` | Side projects, Unity assets, game jams |
+| `/experience/viewsonic` | ViewSonic: an intro and one card per team |
+| `/experience/viewsonic/:team` | Layer 2 for one ViewSonic team, e.g. `/experience/viewsonic/universe` |
+| `/experience/viewsonic/:team/:project` | Layer 3: project detail in that team |
+| `/projects` | Side projects in three sections: tech demos, outsourcing projects, game jams and hackathons |
 | `/projects/:slug` | Project detail, only when there is enough content; otherwise the card links straight out |
-| `/sharing` | Personal sharing: list of posts |
-| `/sharing/:slug` | One post |
 | `/resume` | Print-friendly one-page résumé (optional, later) |
 
 ### Navigation
 
-- Header: name on the left (links to `/`); **Experience · Projects · Sharing** on the right (plus Résumé later). On mobile it collapses to a simple menu. **Experience** links to `/#experience` and shows as current on pages under `/experience/`.
-- Every layer-2, layer-3, project-detail and post page shows a breadcrumb, e.g. `Experience / ViewSonic Infrastructure / Firmware OTA`. The "Experience" crumb links to `/#experience`.
+- Header: name on the left (links to `/`); **Experience · Projects** on the right (plus Résumé later). On mobile it collapses to a simple menu. **Experience** links to `/#experience` and shows as current on pages under `/experience/`.
+- Every layer-2, layer-3 and project-detail page shows a breadcrumb, e.g. `Experience / ViewSonic / Infrastructure / Firmware OTA`. The "Experience" crumb links to `/#experience`.
 - Layer-3 pages and posts end with previous/next links to their siblings.
 - Footer: GitHub, email, LinkedIn, and the year.
 
@@ -51,6 +52,7 @@ Experience                              13 years · 4 companies  ← h2; total s
 
 - Each company starts with its logo on the rail and extra space above it, so a change of company is obvious. On mobile, a divider separates companies.
 - The company row's date column shows the company's whole span (first team start to last team end) and its length in years, so the left column alone reads as a career summary. Both are computed from the team periods. On mobile they show as mono meta under the company name.
+- Every company name links to its company page (`/experience/:company`), the same for all companies.
 - Each company has a one-line location under its name (meta).
 - A team whose period is the same as the company span (a company with one team) shows no date of its own, so the same dates are not printed twice.
 - A team's role line is left out when it is the same as the team above it in the same company, so promotions and role changes stand out.
@@ -60,7 +62,7 @@ Experience                              13 years · 4 companies  ← h2; total s
 - The summary is one line and says what I built, not the job description. The stack is plain mono text, not tags, with 2–5 items; it may be left out.
 - On mobile, the date column and rail are hidden; the period shows as mono meta above each team title.
 - Logos are small (40px) and never the visual focus.
-- ViewSonic is split by team (Infrastructure 2025–2026, Generative AI 2024–2025, UNIVERSE 2021–2023), each its own line, grouped under one ViewSonic heading with a shared logo.
+- ViewSonic is split by team (Infrastructure 2025–2026, Generative AI 2024–2025, UNIVERSE 2021–2023), each its own line linking straight to its team page, grouped under one ViewSonic heading with a shared logo.
 - It fills the page container (768px content), so the dates stay close to their text.
 - The section has `id="experience"` and `scroll-mt-20`, so links to `/#experience` land below the sticky header.
 
@@ -91,6 +93,10 @@ h2  Hackathons                                 ← optional
 - A project with a layer-3 file gets its card from that file's frontmatter (`title`, `period`, `summary`, `role`, `tags`, `cover`, `links`, `status`) plus "Read more →", sorted with the other cards. Don't list it again under `projects:` in `_company.md`.
 - The company intro (the `_company.md` body) may hold photos (e.g. the team or an incubator program), written as Markdown images.
 - The `_company.md` body before its first `## ` heading is the intro (lead text). Each `## ` section after it renders after Projects, before Hackathons, as a short write-up in the reading column (prose, Mermaid, images). Use it when a company keeps its work on layer 2 but one topic needs more than a card bullet. Keep it short; a longer write-up gets a layer-3 page instead.
+
+#### A company split into teams (ViewSonic)
+
+ViewSonic has one more level: ViewSonic → team → project. `/experience/viewsonic` uses the layer-2 layout with a **Teams** section instead of Projects: one card per team, newest first. Each team page is a normal layer-2 page, and its breadcrumb goes through ViewSonic. A team without its own folder yet is listed under `teams:` in ViewSonic's `_company.md` and shows as a card without "Read more"; delete that entry when the folder is added. Companies with one team (HTC) don't get this level.
 
 ### Layer 3: project detail (`/experience/:company/:project`)
 
@@ -126,38 +132,28 @@ On desktop every home section shares one right edge with the header: the page co
 ```
 h1  Projects
 lead  One sentence.
-Filter tags: All · Graphics / WebGL · Unity · AR / CV · Web · Game jam · Unity asset
-Card grid, newest first
+h2  Tech demos                  ← cards, newest first
+h2  Outsourcing projects
+h2  Game jams and hackathons    ← HackathonCards, newest first
 ```
 
-Filtering works by updating the URL search params (`?tag=webgl`) so a filtered view can be shared. Without JS, all projects show.
+Each side project file names its section in `section` (§6). A project with its own page uses the **feature card**, like layer 2. A section without projects yet keeps its heading with a muted "Coming soon." line, so the three sections are always visible.
 
-### Sharing (`/sharing`)
+Game jams and hackathons list every one, in a single list. Personal ones live in `app/content/projects/_game-jams.md` (`hackathons:`, same fields as a company's). That file's Markdown body, if any, renders as a short prose intro between the heading and the cards (reading column): the User's own take on game jams. Hackathons done with a company's colleagues stay in that `_company.md`; the loader adds them here with a "With colleagues at <company>" link, and the company's Hackathons section links back to `/projects#game-jams`. Write each hackathon once.
 
-```
-h1  Sharing
-lead  Notes, essays and lessons learned.
-Divided list, newest first. Each row:
-  title (h3, links to the post)
-  date · reading time (mono meta)
-  one-line summary (body)
-  [tag] [tag]
-```
-
-Plain rows, not cards: posts are text, so the list reads like a table of contents. Tags can filter the list the same way as on `/projects`.
-
-### Post (`/sharing/:slug`)
+### Project detail (`/projects/:slug`)
 
 ```
-breadcrumb  Sharing / Post title
+breadcrumb  Projects / Project title
 h1  Title
-meta  date · reading time
+meta  date · category
 [tag] [tag]
+links (github, video, …)
 Body (reading column, Markdown, see §6)
-prev / next post
+prev / next project (newest first)
 ```
 
-A TL;DR box is optional for posts.
+No TL;DR box: a side project page reads like a short write-up. The cover is used on the `/projects` card and in link previews, not repeated on the page.
 
 ### Résumé (`/resume`, later)
 
@@ -172,14 +168,17 @@ All content is Markdown with frontmatter, separate from components:
 ```
 app/content/
 ├── experience/
-│   └── viewsonic-infrastructure/
-│       ├── _company.md        # layer 1–2 data + layer-2 intro text
-│       ├── firmware-ota.md    # layer 3 detail page
-│       └── logger-system.md
-├── projects/
-│   └── katachi.md
-└── sharing/
-    └── 2026-12-agentic-workflow.md
+│   ├── htc/
+│   │   ├── _company.md        # layer 1–2 data + layer-2 intro text
+│   │   └── viveport-video.md  # layer 3 detail page
+│   └── viewsonic/
+│       ├── _company.md        # the ViewSonic page
+│       └── universe/          # one folder per team
+│           ├── _company.md
+│           └── video-conference.md
+└── projects/
+    ├── _game-jams.md          # game jams for /projects (no page; the body is the section intro)
+    └── grass-terrain.md
 ```
 
 Images live next to the Markdown file that uses them, or in `public/images/`.
@@ -188,10 +187,9 @@ Images live next to the Markdown file that uses them, or in `public/images/`.
 
 | File | Fields |
 |---|---|
-| `_company.md` | `name`, `team`, `role`, `period` (`start`, `end`), `location`, `logo`, `summary`, `tags`, `order` |
-| Layer-3 project | `title`, `summary`, `period`, `role`, `tags`, `tldr` (3 items), optional `cover` (also the layer-2 card's first image), `images` (more screenshots for the layer-2 card, after the cover; `src` + `alt`), `metrics` (at most 3, each `value` + `label`), `links`, `status`, `draft` |
-| Project | `title`, `summary`, `date`, `category`, `tags`, `cover`, `links` (github, demo, video, store) |
-| Post | `title`, `summary`, `date`, `tags`, optional `cover`, `draft` |
+| `_company.md` | `name`, `team`, `role`, `period` (`start`, `end`), `location`, `logo`, `summary`, `tags`, `order`; only for a company split into teams: `teams` (`title`, `role`, `period`, `summary`, `tags`), and `role` may be left out |
+| Layer-3 project | `title`, `summary`, `period`, `role`, `tags`, `tldr` (3 items), optional `cover` (also the layer-2 card's first image), `images` (more screenshots for the layer-2 card, after the cover; `src` + `alt`), `metrics` (at most 3, each `value` + `label`), `links`, `status`, `order` (a number, lowest first; only sorts projects with the same period), `draft` |
+| Project | `title`, `summary`, `section` (`tech-demo` or `outsourcing`), `date`, `category`, `tags`, `cover`, `links` (github, demo, video, store), `draft` |
 
 `summary` is one line and is used on cards, lists and the page `<meta description>`. A layer-2 project card without its own file can be listed in `_company.md` under `projects:`, one item per card, with these fields:
 
@@ -233,7 +231,7 @@ Files with `draft: true` are not built.
 | Mermaid | ` ```mermaid ` fence | Rendered to SVG on the client, loaded only on pages that use it. Breaks out to the container width if needed. Without JS, the source shows as a code block |
 | Image | `![alt](path "caption")` | Figure: caption from the title, lazy-loaded, click to open full size. Shown at its natural size up to the column width, so small screenshots and tall diagrams are not stretched |
 | Image row | Several images in one paragraph (one per line, no blank line between) | A row of figures, 1 per row on phones and 2 from `sm:` (3 when the row has exactly 3 images); each opens full size. Use a row of 3 to keep photos of people small |
-| Iframe | `::embed{src="..." title="..." ratio="16/9"}` | Embed box. YouTube uses the click-to-load facade. Only allow-listed hosts (YouTube, hsinpa.github.io demos, Google Slides/Docs, itch.io); anything else renders as a plain link |
+| Iframe | `::embed{src="..." title="..." ratio="16/9"}` | Embed box. YouTube uses the click-to-load facade with the HD thumbnail; add `thumb="sd"` for a video not uploaded in HD (its facade otherwise shows YouTube's grey placeholder). Only allow-listed hosts (YouTube, hsinpa.github.io demos, Google Slides/Docs, itch.io); anything else renders as a plain link |
 | Callout | `:::note` / `:::tip` … `:::` | Callout |
 
 Raw HTML in Markdown is not allowed; use the directives above so every page stays consistent.
@@ -247,6 +245,7 @@ How to write. The drafting process and what must not be published are in `WORKFL
 - **Plain language first.** Say what the product is and what the problem was in everyday words, then why something was needed, then how it was built. Explain a tool or term the first time ("Amazon Polly, a text-to-speech service") and replace internal names with what they do. Leave out screenshots only the team would understand.
 - **Lead with impact, then method.** Write "Cut firmware download cost about 25% by moving S3 Transfer Acceleration to CloudFront," not "Worked on CloudFront."
 - **Results say what got better:** a number, an award, a before/after change or how long it lasted, not just that it shipped. Use a number only if it was measured or the User gave it; otherwise describe the change in words.
+- **Introduce a product once,** on its company or team page. A layer-3 page doesn't open by introducing the product again ("UNIVERSE was a 3D virtual classroom by ViewSonic…"); it starts with its own topic.
 - **Say a fact once per page.** Don't repeat it, or a caveat, across the summary, TL;DR, intro and body.
 - **Short bullets.** One idea each, at most about 2 lines, starting with a verb or a bold lead-in (`**Name.** …`). Cut detail rather than wrap further.
 - **Keep implementation detail brief,** and prefer a Mermaid diagram to long text.
@@ -259,6 +258,7 @@ How to write. The drafting process and what must not be published are in `WORKFL
 - Written text says "10+ years" of experience; only the Experience heading shows the exact computed count.
 - Tags use one spelling everywhere, including timeline stacks: `Unity (C#)`, `PHP (Laravel)`. No `FFmpeg` tag. Write "360°", not "360".
 - HTC, Wrainbo and Bull-B Tech tags name only the main languages and frameworks, not features, libraries or services.
+- ViewSonic's big classroom touch screens: say "large classroom touch screen" in plain words. Give the full name once per page, "Interactive Flat-Panel Display (IFP)", and use "IFP" only after that.
 - Name the agentic coding tool (`Claude Code`) instead of "Agentic coding".
 - Mark dead links and removed apps honestly ("Removed from the App Store") on their own card, not in the company intro.
 
@@ -271,14 +271,17 @@ Before writing a new component or helper, check this list. If one here almost fi
 | `cls`, `focusRing` | `app/components/ui.ts` | All class strings from `UI_DESIGN.md` §4. Never retype a style that is already here. Includes the `timeline*` strings for the experience timeline (reuse them on `/resume`) |
 | `ZoomableImage` | `app/components/ZoomableImage.tsx` | **Any image a reader can click to see full size** (card thumbnails, screenshots, photos, figures). Opens a lightbox on the same page; never link an image to its own page |
 | `ImageGallery` | `app/components/ImageGallery.tsx` | **Any set of images inside a card** (a project's screenshots, a hackathon's photos). Phone screenshots go 3 per row (5 from `sm:`), other images 1 per row (2 from `sm:`); each opens in the lightbox via `ZoomableImage` |
-| `HackathonCard` | `app/components/HackathonCard.tsx` | A hackathon or game jam: title, year, summary, tags, images (via `ImageGallery`), optional links. Company pages now, `/projects` later |
+| `HackathonCard` | `app/components/HackathonCard.tsx` | A hackathon or game jam: title, year, summary, tags, images (via `ImageGallery`), optional links. Company pages and `/projects`; on `/projects` a hackathon from a company page shows "With colleagues at <company>" |
 | `InlineLinks` | `app/components/InlineLinks.tsx` | Short frontmatter text (card bullets) with Markdown links `[text](url)` and `**bold**`: external links get ↗, internal ones use `<Link>` |
 | `ProjectLinks` | `app/components/ProjectLinks.tsx` | The row of project links (`website`, `store`, `video`, `github`, `demo`, `slides` with ↗; internal `projects` with →) |
 | `CONTACT` | `app/lib/site.ts` | Email, LinkedIn, GitHub and résumé URLs. The hero and the footer both read from it; never hard-code these links |
 | `pageMeta`, `PERSON_JSON_LD` | `app/lib/site.ts` | **Every route's `meta`:** title, description (the page's one-line `summary`), canonical URL and Open Graph tags for link previews; pass a project's `cover` as `image`. The home page also adds `PERSON_JSON_LD` (schema.org Person) as `script:ld+json` |
+| `Breadcrumb` | `app/components/Breadcrumb.tsx` | The breadcrumb on every page below home: pass the links between the root crumb ("Experience" by default; `root` for "Projects") and the current page |
 | `SiteHeader`, `SiteFooter` | `app/components/` | Site header with nav and mobile menu; footer. Rendered once in `app/root.tsx` |
 | `getCompanies`, `getCompany` | `app/lib/content.server.ts` | Load `_company.md` files at build time: frontmatter, rendered Markdown body, projects and hackathons sorted newest first, image sizes read from `public/`. Call only from loaders |
 | `getProjectPage` | `app/lib/content.server.ts` | Load one layer-3 page with its company and prev/next siblings. Call only from loaders |
+| `getSideProject`, `getSideProjectSections` | `app/lib/content.server.ts` | Load one side project (`app/content/projects/`) with its prev/next neighbours, or the cards of each `/projects` section, game jams included; newest first. Call only from loaders |
+| `ProjectCard`, `FeatureCard`, `CardList` | `app/components/ProjectCard.tsx` | Project cards on layer 2 and `/projects`: `ProjectCard` picks the feature card when the project has its own page (`href`) |
 | `MarkdownBody` | `app/components/MarkdownBody.tsx` | **Any rendered Markdown HTML.** Adds the lightbox to its figures (one shared dialog), so Markdown images behave like `ZoomableImage`, renders ` ```mermaid ` blocks to SVG on the client (Mermaid is imported only when the HTML has one), and swaps a YouTube facade for the player on click. `::embed{…}` is parsed at build time in `content.server.ts` |
 | `withSize` | `app/lib/content.server.ts` | Read an image's width and height from `public/` at build time, so every `<img>` gets fixed dimensions |
 | `.markdown` | `app/app.css` | Wrapper class for rendered Markdown HTML (spacing, links, lists, inline code) |

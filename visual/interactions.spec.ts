@@ -69,3 +69,13 @@ for (const path of ["/experience/htc/", PAGE_WITH_VIDEO]) {
     await expect(page.locator("h1")).toHaveText(title);
   });
 }
+
+test("a link to a projects section keeps its heading below the header", async ({ page }) => {
+  await page.goto("/experience/htc/", { waitUntil: "networkidle" });
+
+  await page.getByRole("link", { name: /All my game jams and hackathons/ }).click();
+  await expect(page).toHaveURL(/\/projects\/?#game-jams$/);
+
+  const heading = await page.locator("#game-jams").boundingBox();
+  expect(heading?.y).toBeGreaterThanOrEqual(56);
+});

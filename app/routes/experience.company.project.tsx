@@ -1,25 +1,26 @@
 import { data, Link } from "react-router";
 import type { Route } from "./+types/experience.company.project";
-import { getProjectPage } from "../lib/content.server";
+import { companySlugFrom, getProjectPage } from "../lib/content.server";
+import { Breadcrumb } from "../components/Breadcrumb";
 import { MarkdownBody } from "../components/MarkdownBody";
 import { ProjectLinks } from "../components/ProjectLinks";
-import { cls, focusRing } from "../components/ui";
+import { cls } from "../components/ui";
 import { pageMeta } from "../lib/site";
 
 // Layer 3: one project at one company (PAGE_DESIGN.md §3).
 export async function loader({ params }: Route.LoaderArgs) {
-  const page = getProjectPage(params.company, params.project);
+  const page = getProjectPage(companySlugFrom(params), params.project);
   if (!page) throw data("Not Found", { status: 404 });
   return page;
 }
 
-export function meta({ loaderData, params }: Route.MetaArgs) {
+export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "Not found — Paul Hsin" }];
   const { project, company } = loaderData;
   return pageMeta({
-    title: `${project.title} — ${company.name} — Paul Hsin`,
+    title: `${project.title} — ${company.title} — Paul Hsin`,
     description: project.summary,
-    path: `/experience/${params.company}/${params.project}`,
+    path: `/experience/${company.slug}/${project.slug}`,
     image: project.cover,
     type: "article",
   });
@@ -27,31 +28,16 @@ export function meta({ loaderData, params }: Route.MetaArgs) {
 
 export default function ProjectPage({ loaderData }: Route.ComponentProps) {
   const { company, project, prev, next } = loaderData;
-  const crumb = `hover:text-ink ${focusRing}`;
 
   return (
     <main id="main" className={`${cls.container} ${cls.pageTop}`}>
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link to="/#experience" className={crumb}>
-          Experience
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <Link to={`/experience/${company.slug}`} className={crumb}>
-          {company.name}
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <span aria-current="page">{project.title}</span>
-      </nav>
+      <Breadcrumb links={company.crumbs} current={project.title} />
 
       <article className="mt-6">
         <header data-component="ProjectHeader">
           <h1 className={cls.h1}>{project.title}</h1>
           <p className={`mt-2 ${cls.meta}`}>
-            {company.name} · {project.period} · {project.role}
+            {company.title} · {project.period} · {project.role}
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {project.tags.map((t) => (
