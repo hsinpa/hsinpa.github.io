@@ -76,7 +76,7 @@ Viveport Video ran on four kinds of headset: Vive and Oculus Rift on PC, and Viv
 
 ### Switching platforms in the editor
 
-Unity ignores any folder whose name ends in `~`, so every platform's plugins could sit side by side in a `Plugins~` folder without clashing. Each platform was one settings file that listed its plugin folders, color settings, compile flags (which turn SDK-specific code on or off), VR loader and scenes. Switching platforms was part of everyday development: before building, one click in a Unity editor tool copied that platform's folders into place and applied its settings.
+Unity ignores any folder whose name ends in `~`, so every platform's plugins could sit side by side in a `Plugins~` folder without clashing. Each platform was defined in code, which listed its plugin folders, color settings, compile flags (which turn SDK-specific code on or off), VR loader and scenes. Switching platforms was part of everyday development: before building, one click in a Unity editor tool copied that platform's folders into place and applied its settings.
 
 ### One input interface for every controller
 
@@ -86,7 +86,7 @@ Each SDK got a small adapter that maps its own buttons to the same four: trigger
 flowchart TB
   subgraph build["In the editor, before building"]
     direction LR
-    settings["Platform settings<br/>one file per headset"] --> copy["Copy its plugins<br/>out of Plugins~"]
+    settings["Platform setup<br/>in code, per headset"] --> copy["Copy its plugins<br/>out of Plugins~"]
     settings --> flags["Set compile flags,<br/>VR loader, scenes"]
     copy --> app["Ready to build<br/>for that headset"]
     flags --> app
@@ -100,4 +100,4 @@ flowchart TB
   build -- "compile flags pick the adapter" --> run
 ```
 
-The plugin-folder trick stayed with me, and I reused it at my next job.
+The plugin-folder trick stayed with me: at my next job, I built on it for UNIVERSE's [one-click platform switch](/experience/viewsonic/universe/platform-switch).
