@@ -48,6 +48,7 @@ export const PERSON_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Paul Hsin",
+  alternateName: "辛昀城",
   jobTitle: "Senior Software Engineer",
   url: SITE_URL,
   email: `mailto:${CONTACT.email}`,

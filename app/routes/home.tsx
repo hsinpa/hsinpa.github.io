@@ -232,6 +232,9 @@ export default function Home() {
       <section data-component="Hero" aria-labelledby="hero-name">
         <h1 id="hero-name" className={cls.heroName}>
           Paul Hsin
+          <span lang="zh-Hant" className={cls.heroNativeName}>
+            辛昀城
+          </span>
         </h1>
         <p className="mt-3 text-xl leading-snug font-medium text-ink">
           Senior Software Engineer: 3D graphics, full-stack and AI

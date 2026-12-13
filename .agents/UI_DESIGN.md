@@ -161,6 +161,7 @@ Use these class strings exactly. If an element needs something not listed here, 
 | Element | Tailwind classes |
 |---|---|
 | Hero name (`display`) | `text-[2rem] md:text-[2.5rem] leading-[1.1] font-bold tracking-tight text-ink` |
+| Hero native name (Chinese name after the hero name, same line) | `ml-3 text-2xl md:text-[1.75rem] font-medium tracking-normal text-muted` (`cls.heroNativeName`), with `lang="zh-Hant"` |
 | Page title (`h1`) | `text-3xl md:text-[2rem] leading-tight font-bold tracking-tight text-ink` |
 | Subtitle / lead (under a title) | `text-lg leading-relaxed text-muted` |
 | Eyebrow (small label above a title) | `text-xs font-medium uppercase tracking-wider text-muted` |

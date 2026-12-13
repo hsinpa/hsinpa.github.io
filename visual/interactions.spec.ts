@@ -63,7 +63,7 @@ for (const path of ["/experience/htc/", PAGE_WITH_VIDEO]) {
     const title = await page.locator("h1").innerText();
 
     await page.getByRole("link", { name: "Paul Hsin", exact: true }).click();
-    await expect(page.locator("h1")).toHaveText("Paul Hsin");
+    await expect(page.locator("h1")).toContainText("Paul Hsin");
 
     await page.goBack();
     await expect(page.locator("h1")).toHaveText(title);

@@ -12,6 +12,7 @@ export const cls = {
 
   h1: "text-3xl md:text-[2rem] leading-tight font-bold tracking-tight text-ink",
   heroName: "text-[2rem] md:text-[2.5rem] leading-[1.1] font-bold tracking-tight text-ink",
+  heroNativeName: "ml-3 text-2xl md:text-[1.75rem] font-medium tracking-normal text-muted",
   lead: "text-lg leading-relaxed text-muted",
   eyebrow: "text-xs font-medium uppercase tracking-wider text-muted",
   h2: "text-2xl leading-snug font-semibold tracking-tight text-ink",

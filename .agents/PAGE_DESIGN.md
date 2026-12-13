@@ -112,7 +112,7 @@ prev / next project at the same company
 
 ## 4. Home (`/`)
 
-1. **Hero:** name (display), role line ("Senior Software Engineer: 3D graphics, full-stack and AI"), a 1–2 sentence summary, then text links: Email, LinkedIn, GitHub, Résumé (from `CONTACT` in `app/lib/site.ts`). Not full-screen: the next section must be visible above the fold on desktop.
+1. **Hero:** name (display) followed on the same line by the Chinese name 辛昀城 in smaller muted text (`lang="zh-Hant"`, also `alternateName` in `PERSON_JSON_LD`); English name first because it is the name people use (the User's call, Dec 2026). Then a role line ("Senior Software Engineer: 3D graphics, full-stack and AI"), a 1–2 sentence summary, then text links: Email, LinkedIn, GitHub, Résumé (from `CONTACT` in `app/lib/site.ts`). Not full-screen: the next section must be visible above the fold on desktop.
 2. **Experience:** the layer-1 timeline (directly after the hero, tight section spacing) (§3): a one-line summary and stack per team, no project bullets or tags, no "more" link. After the timeline, set apart in a surface box (UI_DESIGN.md "Side box"), comes **Personal projects**: eyebrow "Outside work", period `2013 – Present`, a one-line summary, a metric row (side projects · outsourcing projects · hackathons), 3 highlight thumbnails, and an "All projects →" link to `/projects`.
 3. **Selected work:** 3–4 highlight cards that link to layer-3 pages, 2 per row from `sm:`.
 4. **About:** 1 short paragraph in the reading column, last on the page: the background story for readers who want it after the work.
