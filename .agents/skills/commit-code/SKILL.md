@@ -1,13 +1,13 @@
 ---
 name: commit-code
-description: Regroup all unpushed work (unpushed commits, staged, unstaged and untracked files) into a few clear commits by role. Run only when the user types /commit-code or asks to commit or regroup the unpushed work.
+description: Regroup all unpushed work (unpushed commits, staged, unstaged and untracked files) into a few clear, tagged commits. Run only when the user types /commit-code or asks to commit or regroup the unpushed work.
 ---
 
 # Commit code
 
 **Run this only when the user types `/commit-code` or asks for it.** If you are reading it as part of the start-of-task skill check, skip it. The command itself is registered in `.claude/skills/commit-code/SKILL.md`, which points here.
 
-Take everything that is not pushed yet and commit it again as a few commits, each with one role. Rough grouping is fine: the goal is a history that is easy to read, not a perfect one.
+Take everything that is not pushed yet and commit it again as a few commits, each with one purpose and one tag. Rough grouping is fine: the goal is a history that is easy to read, not a perfect one.
 
 Optional argument: `fine` = one commit per task. The default is rough, usually 2 to 6 commits.
 
@@ -57,28 +57,60 @@ This replaces the backup of the previous run. It is local and a normal push does
 
 ### 4. Plan the groups
 
-Read the old commit messages and the text diffs (`git diff --cached <base>`), skipping `pnpm-lock.yaml` and binary files. Group by what the change is for. When that is not obvious, use these roles, in this order, and skip the empty ones:
+Read the old commit messages and the text diffs (`git diff --cached <base>`), skipping `pnpm-lock.yaml` and binary files. Group by what the change is for, and give each group one tag:
 
-| Role | Typical paths |
-|---|---|
-| Project setup | `package.json` with `pnpm-lock.yaml`, config files, `.gitignore`, `Dockerfile.visual`, `visual/`, `README.md` |
-| Agent docs and skills | `CLAUDE.md`, `.agents/`, `.claude/` |
-| App code and styling | `app/` except `app/content/`, general files in `public/` |
-| Content | `app/content/` with its images in `public/images/` |
+| Tag | Use for | Typical paths |
+|---|---|---|
+| `setup` | Dependencies, build and config, `README.md` | `package.json` with `pnpm-lock.yaml`, config files, `.gitignore` |
+| `agent` | Agent docs and skills | `CLAUDE.md`, `.agents/`, `.claude/` |
+| `refactor` | Cleaner code with the same behaviour | `app/` except `app/content/` |
+| `bug_fix` | Correcting wrong behaviour | `app/` except `app/content/` |
+| `feature` | Something new or changed that visitors can see or use | `app/` except `app/content/`, general files in `public/` |
+| `content` | Pages' text and images | `app/content/` with its images in `public/images/` |
+| `test` | Visual and interaction tests | `visual/`, `playwright.config.ts`, `Dockerfile.visual` |
 
-- Each file goes into one commit. Don't split a file by hunks, even with `fine`; put it where most of its change belongs.
+- Use only these tags. The purpose decides the tag, not the path: a new component with its test and doc update is one `feature`.
+- One commit, one purpose. If a file holds changes for two purposes, split it across their commits (step 5). Don't split when the parts only work together.
 - Keep together what only makes sense together, e.g. a new component and the route that uses it, or a removed page and its deleted images.
-- If one role holds unrelated tasks (e.g. a bug fix and a new page), make a commit for each.
+- If one tag holds clearly unrelated tasks, make a commit for each.
+- Commit in the table's order, unless a commit would then need something from a later one.
 - If everything is one task, make one commit. Don't split to reach a number.
 
-Show the plan as a short list of titles and paths, then go on. Don't wait for approval: nothing is pushed and the backup can undo it.
+Show the plan as a short list of titles and paths, marking the split files, then go on. Don't wait for approval: nothing is pushed and the backup can undo it.
 
 ### 5. Commit
 
 1. `git reset -q <base>`. This moves the branch back and unstages everything; the files on disk don't change.
 2. For each group, run `git add -A -- <paths>` (it also stages deletions), then `git commit`. Always give explicit paths, so that left-out files stay out. For a moved file, give both the old and the new path.
 
-Message: a short imperative title (e.g. "Add project image gallery"), then a blank line and a few bullets when the title doesn't say it all. Describe the final result, not the steps in the old commits. End with the attribution line the session requires.
+**Splitting a file.** Every commit but the last one that has the file gets an intermediate version of it, staged from a copy. The file on disk never changes.
+
+1. Copy the file to a temporary folder outside the repo, and in the copy undo the changes that belong to later commits.
+2. Stage the copy under the real path:
+
+   ```bash
+   mode=$(git ls-files -s -- "$file" | cut -c1-6)
+   git update-index --cacheinfo "$mode,$(git hash-object -w --path="$file" "$copy"),$file"
+   ```
+
+3. Check `git diff --cached -- "$file"`: it must show only this commit's changes, and the file must make sense on its own.
+4. Commit without `git add` on that file. For its last commit, `git add` the real file as usual.
+
+Don't use `git add -p` (interactive) or hand-picked `-U0` patches (they can land on the wrong line). Split only files that exist in `<base>`.
+
+**Message.**
+
+```
+<tag>: <Imperative title>
+
+- <What changed, as a final result>
+- <Why, when it isn't obvious>
+
+<attribution line the session requires>
+```
+
+- Title: capital first letter, no full stop, about 60 characters with the tag and never over 72. E.g. `feature: Add project image gallery`.
+- Body: 1 to 4 bullets, or none when the title says it all. Describe the final result, not the steps in the old commits.
 
 If a commit hook fails, stop and report it.
 
