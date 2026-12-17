@@ -127,7 +127,7 @@ prev / next project at the same company, in the order of its layer-2 cards
 3. **Selected work:** 3–4 highlight cards that link to layer-3 pages, 2 per row from `sm:`.
 4. **About:** 1 short paragraph in the reading column, last on the page: the background story for readers who want it after the work.
 
-On desktop every home section shares one right edge with the header: the page container is 768px wide and the timeline, the side box and the Selected work grid all fill it (prose stays at 68ch). The hero has no eyebrow label, and its links show only real destinations: no "TBD" or "later" placeholders. The one exception is Résumé, which points at `/resume.pdf` until the file exists (the User's call, Dec 2026).
+On desktop every home section shares one right edge with the header: the page container is 768px wide and the timeline, the side box and the Selected work grid all fill it (prose stays at 68ch). The hero has no eyebrow label, and its links show only real destinations: no "TBD" or "later" placeholders. Résumé opens the User's Google Doc.
 
 ## 5. Other pages
 

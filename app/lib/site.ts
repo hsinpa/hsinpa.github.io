@@ -6,8 +6,7 @@ export const CONTACT = {
   github: "https://github.com/hsinpa",
   linkedin: "https://www.linkedin.com/in/yuncheng-hsin-756b3941/",
   email: "hsinpa@gmail.com",
-  // TODO(user): placeholder until the résumé exists. Drop the PDF at public/resume.pdf, or point this at /resume.
-  resume: "/resume.pdf",
+  resume: "https://docs.google.com/document/d/15NWs-KvJJAXsCYST-CNLqy3E5A1O2hgl2LSJEmtcIPU/edit?usp=sharing",
 };
 
 /**

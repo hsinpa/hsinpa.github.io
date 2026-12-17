@@ -21,45 +21,45 @@ const HERO_LINKS = [
   { label: "Email", href: `mailto:${CONTACT.email}` },
   { label: "LinkedIn ↗", href: CONTACT.linkedin },
   { label: "GitHub ↗", href: CONTACT.github },
-  { label: "Résumé", href: CONTACT.resume },
+  { label: "Résumé ↗", href: CONTACT.resume },
 ];
 
 // Draft data: inline for now. Moves to app/content/*.md (PAGE_DESIGN.md §6) once the content pipeline exists.
 
 const SELECTED_WORK = [
   {
-    title: "Firmware OTA for millions of devices",
-    org: "ViewSonic Infrastructure",
-    year: "2026",
-    summary:
-      "Cut firmware download cost about 25% and added scheduled, geographic rollout rules to a NestJS rewrite.",
-    tags: ["NestJS", "PostgreSQL", "CloudFront", "Terraform"],
-    href: "/experience/viewsonic/infrastructure/firmware-ota",
-  },
-  {
-    title: "Device logger pipeline on AWS",
-    org: "ViewSonic Infrastructure",
-    year: "2026",
-    summary:
-      "A shared, cost-controlled log pipeline: Cognito → Firehose → S3 Parquet → Athena, managed with Terraform.",
-    tags: ["AWS", "Firehose", "Athena", "Terraform"],
-    href: "/experience/viewsonic/infrastructure/logger-system",
-  },
-  {
-    title: "Pull request review agent",
-    org: "ViewSonic Generative AI",
-    year: "2025",
-    summary: "An LLM agent that reviews diffs against team rules and architecture context before a human does.",
-    tags: ["LLM", "Agents", "GitHub API"],
-    href: "/experience/viewsonic/generative-ai/pull-request-agent",
-  },
-  {
-    title: "Video conference inside a Unity metaverse",
+    title: "Classroom interior editor",
     org: "ViewSonic UNIVERSE",
-    year: "2022",
-    summary: "A WebRTC conference on self-hosted Janus servers that replaced a costly third-party service.",
-    tags: ["Unity (C#)", "WebRTC", "Janus"],
-    href: "/experience/viewsonic/universe/video-conference",
+    period: "2021 – 2023",
+    summary:
+      "A drag-and-drop editor, inspired by The Sims and Animal Crossing, that lets teachers design their own 3D classroom.",
+    tags: ["Unity (C#)"],
+    href: "/experience/viewsonic/universe/interior-editor",
+  },
+  {
+    title: "Code architecture: the big picture",
+    org: "ViewSonic UNIVERSE",
+    period: "2021 – 2023",
+    summary: "One shared scene holds the UI and game logic, so a 3D room can be replaced without breaking anything.",
+    tags: ["Unity (C#)"],
+    href: "/experience/viewsonic/universe/project-structure",
+  },
+  {
+    title: "Quiz generator architecture",
+    org: "ViewSonic Generative AI",
+    period: "2024 – 2025",
+    summary: "Handcrafted question types, where code does most of the work and the LLM fills in only a few parts.",
+    tags: ["Python", "LangGraph"],
+    href: "/experience/viewsonic/generative-ai/quiz-generator-architecture",
+  },
+  {
+    title: "ViewSonic agentic workflow: postmortem",
+    org: "ViewSonic Infrastructure",
+    period: "2026",
+    summary:
+      "How my team worked with AI agents, from code review to a knowledge base, and the problems I still see in it.",
+    tags: ["Claude Code"],
+    href: "/experience/viewsonic/infrastructure/agentic-workflow",
   },
 ];
 
@@ -183,7 +183,7 @@ const careerYears = (() => {
 })();
 
 // Closes the Experience section: set apart from the timeline in a surface box (PAGE_DESIGN.md §4).
-// Counts are from OLD_CONTENT.md: side projects A.2 + B.7, outsourcing = Expect Studio (A.1), hackathons A.3.
+// Counts are from the old site and Notion; outsourcing = Expect Studio.
 const SIDE_PROJECTS = {
   period: "2013 – Present",
   summary:
@@ -391,7 +391,7 @@ export default function Home() {
             <li key={w.href} className="min-w-0">
               <Link to={w.href} className={`group flex h-full flex-col ${cls.card} hover:bg-ink/4 ${focusRing}`}>
                 <p className={cls.meta}>
-                  {w.org} · {w.year}
+                  {w.org} · {w.period}
                 </p>
                 <div className="mt-2 flex items-baseline justify-between gap-4">
                   <h3 className={`${cls.h3} transition-colors group-hover:text-accent`}>{w.title}</h3>
