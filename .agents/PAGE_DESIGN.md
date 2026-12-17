@@ -244,11 +244,13 @@ How to write. The drafting process and what must not be published are in `WORKFL
 
 - **Plain language first.** Say what the product is and what the problem was in everyday words, then why something was needed, then how it was built. Explain a tool or term the first time ("Amazon Polly, a text-to-speech service") and replace internal names with what they do. Leave out screenshots only the team would understand.
 - **Lead with impact, then method.** Write "Cut firmware download cost about 25% by moving S3 Transfer Acceleration to CloudFront," not "Worked on CloudFront."
-- **Results say what got better:** a number, an award, a before/after change or how long it lasted, not just that it shipped. Use a number only if it was measured or the User gave it; otherwise describe the change in words.
+- **Results say what got better:** a number, an award, a before/after change or how long it lasted, not just that it shipped. Use a number only if it was measured or the User gave it; otherwise describe the change in words. If the work never reached users, don't say so on the page and don't fill the gap by restating what was built: drop the Result bullet, and keep the reason private (`WORKFLOW.md` §3).
 - **Introduce a product once,** on its company or team page. A layer-3 page doesn't open by introducing the product again ("UNIVERSE was a 3D virtual classroom by ViewSonic…"); it starts with its own topic.
 - **Say a fact once per page.** Don't repeat it, or a caveat, across the summary, TL;DR, intro and body.
+- **Plain section headings.** Name the topic and stop: "Knowledge base", not "Knowledge base: the index matters most". No opinion, tagline or clever phrase after a colon; say it in the text. The User wants precise, concise wording, not fancy.
 - **Short bullets.** One idea each, at most about 2 lines, starting with a verb or a bold lead-in (`**Name.** …`). Cut detail rather than wrap further.
-- **Keep implementation detail brief,** and prefer a Mermaid diagram to long text.
+- **Curate; don't transcribe.** A page tells one main idea and the User's part in it, not everything the source holds. When the User gives code notes or a design doc, pick the few points that carry that idea and leave out the rest: pipeline steps, class names, retries, caching, model lists, full tables. Prefer one Mermaid diagram to long text.
+- **Tell my part, not the topic.** When the work is about a well-known public topic (a paper, a model, a talk on either), don't explain how the topic works: the internet already does. Say why I looked into it, how I learned it, what I built or showed, and what I took from it.
 - **One company per page.** If work was reused at a later company, mention it in a line and give the details on that company's page.
 - **Focus.** Write summaries and Selected work around the User's three fields: 3D graphics, full-stack, and AI (agentic coding and machine learning).
 

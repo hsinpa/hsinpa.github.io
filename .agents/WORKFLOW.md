@@ -6,8 +6,8 @@ How the User and Claude add content and refine it together. Page layout, content
 
 Work on one section at a time (one company, or one group of projects or posts), so a problem is caught early.
 
-1. **Source.** The User gives material in any form: notes, a document, links, a rough `.md`. For older work, use `OLD_CONTENT.md`. If it disagrees with Notion, Notion is newer: use its text and images. `OLD_CONTENT.md` holds only text, so before drafting, open every image on the matching Notion page: redraw draw.io diagrams as Mermaid, and use or skip screenshots on purpose.
-2. **Ask.** Before drafting, Claude asks for what the source lacks, above all numbers that show a result.
+1. **Source.** The User gives material in any form: notes, a document, links, a rough `.md`. For older work, use the Notion portfolio and the old site's data in git (`git show e9044a6:dataset/<file>.json`). If they disagree, Notion is newer: use its text and images. Before drafting, open every image on the matching Notion page: redraw draw.io diagrams as Mermaid, and use or skip screenshots on purpose.
+2. **Ask.** Before drafting, Claude asks for what the source lacks, above all numbers that show a result. Ask only what the User alone knows (facts, numbers, intent). A wording, caption or accuracy problem that the source or the image already settles, Claude fixes and reports.
 3. **Draft.** Claude writes the real files under `app/content/`, never a separate draft, and lists open questions in the reply.
 4. **Refine.** The User edits the files, or leaves short notes ("cut this", "too formal"). Claude re-reads the files before every change, keeps the User's wording, and changes only what the notes ask for.
 5. **Keep what was learned.** Claude turns feedback into a lasting change (§3).
@@ -19,7 +19,7 @@ Work on one section at a time (one company, or one group of projects or posts), 
 - **Flag, don't silently decide,** anything possibly sensitive: reasons for leaving, remarks about an employer, colleagues' unverified results, other people's preferences. Draft a neutral version and ask.
 - **Never publish** credentials or demo accounts.
 - **Fix stale facts,** such as a "Present" end date for a job that ended.
-- **Keep the User's voice.** Fix typos and grammar, but keep first-person tone and candid reflections.
+- **Keep the User's voice.** Fix typos and grammar, but keep first-person tone and candid reflections. When the source states an opinion, stay close to the User's own sentences: don't turn it into numbered advice for the reader or add catchy phrases.
 
 ## 3. Where feedback goes
 
@@ -30,7 +30,7 @@ There is no decision log. Put each piece of feedback where the next agent will m
 | Applies to other pages too | The matching rule: §2 for process, `PAGE_DESIGN.md` for writing and layout, `UI_DESIGN.md` for style |
 | Applies to one page | The page itself. Add a frontmatter comment only if a later agent might undo it |
 | About a section not written yet | Its row in §4 |
-| Private: reasons, doubts about a figure, remarks about people | `OLD_CONTENT.md` Part C. It is gitignored; every other file here is public |
+| Private: reasons, doubts about a figure, remarks about people | Nowhere in the repo: every file here is public |
 
 Replace the old rule instead of adding a second one, and write it once. Tell the User which rules changed, so a one-off remark doesn't become a rule by mistake.
 
@@ -40,8 +40,8 @@ Unfinished sections, in working order:
 
 | Section | Status | Notes |
 |---|---|---|
-| ViewSonic Infrastructure | Not started | A mixed role: cloud work (firmware OTA, logger) first, then, from April 2026, mostly the IFP's Android launcher while still helping with infrastructure tasks. Mention the launcher in a line only; the User has no launcher work to show. Never mention the reorg itself; say instead that ViewSonic teams were not tied to one product |
-| ViewSonic Generative AI | Not started | The team's main product makes class content that teachers use on the IFP during the lesson; frame the page around that |
+| ViewSonic Infrastructure | Started | A mixed role: cloud work (firmware OTA, logger) first, then, from April 2026, mostly the IFP's Android launcher while still helping with infrastructure tasks. Mention the launcher in a line only; the User has no launcher work to show. All four pages are written: firmware OTA, the logger system, the PDF data handling for the sales chatbot (`pdf-data-handling.md`) and the agentic workflow (`agentic-workflow.md`) (the logger page covers the AWS side only: the code on the device was the Android team's; that page is about the data, with the chatbot only in the intro: the User didn't write the chatbot; the workflow page is about a process the User learned from the team, not one they designed). Say that ViewSonic teams were not tied to one product |
+| ViewSonic Generative AI | Started | The team's main product makes class content that teachers use on the IFP during the lesson; frame the page around that. The AI features came free with ClassSwift as a selling point, not its core; don't present them as the main product. The only usage figure is the ver. 1 quiz traffic; there is no later number. The team page has one section per topic (quiz generator, chatbot as teacher, pull request agent, super resolution, tech sharing, others) and one card per Notion subpage, titled as on Notion for now; each card becomes a layer-3 page later. Tech sharing is one page (`tech-sharing.md`) with one `::part` per talk, oldest first. The pull request agent is the exception: one page (`pull-request-agent.md`) for both Notion subpages, in two `::part`s: background, then architecture (from the Notion page and the PR_AUTO repo; where they differ, the code wins). Quiz generator first; the User will add how the team built it. |
 | ViewSonic UNIVERSE | Not started | Explain the platform build tool here: it reuses the plugin-folder idea from HTC and adds a pre-build check, so the switch happens at build time |
 | Projects and hackathons (`/projects`) | Started | Three sections: tech demos, outsourcing projects, game jams and hackathons. Game jams are ported from the old site. Tech demos has only the grass terrain; the rest come later. "A real 3D video" (depth from RGB) goes here; the Viveport Video page already links to it. The UNIVERSE grass terrain is written (`app/content/projects/grass-terrain.md`), and the UNIVERSE page links to it |
 | Home timeline and Selected work | Inline in `home.tsx` | Move to the content files |

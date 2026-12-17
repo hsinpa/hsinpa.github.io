@@ -9,6 +9,3 @@
 # Playwright
 /screenshots/
 /test-results/
-
-# Private source material, never publish
-/OLD_CONTENT.md

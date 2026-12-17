@@ -18,4 +18,4 @@ Project skills live in `.agents/skills/<skill-name>/SKILL.md`, and new skills ar
 
 - Personal portfolio for hsinpa.github.io: React Router 8 (Framework Mode), React 19, Vite, Tailwind 4, TypeScript.
 - Package manager: **pnpm** (`pnpm dev`, `pnpm build`, `pnpm typecheck`).
-- Old portfolio content (old GitHub site + Notion) is archived in `OLD_CONTENT.md`. Use it as the content source instead of re-fetching the websites.
+- Source for old portfolio content: the User's Notion portfolio, and the old site's data in git (`git show e9044a6:dataset/<file>.json`).
