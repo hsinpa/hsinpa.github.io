@@ -1,15 +1,14 @@
 ---
 # Game jams on /projects (PAGE_DESIGN.md §5). Hackathons done with colleagues stay in that
 # company's _company.md and are added to /projects by the loader, with a link to the company page.
-# Global Game Jam pages before 2023 are archived and no longer open: don't link them, even though OLD_CONTENT.md does.
+# Global Game Jam pages before 2023 are archived and no longer open: don't link them.
 # Cards say what the game is, not the features I built; I was the programmer at every jam, so the intro says it once (the User's call, Dec 2026).
 hackathons:
   # The demo was deployed by a teammate, not me, so it may go offline: mark it in the summary once it does.
   - title: 墨墨陪伴 (Momo-creation), Epson Innovation Challenge 2025
     period: 2025
-    summary: An AI service that turns a short story idea into an illustrated picture book, ready to print. It won an Honorable Mention.
+    summary: The challenge was to make something interesting with Epson's printers. We built an AI service that turns a short story idea into an illustrated picture book, ready to print. A ViewSonic colleague invited me, and the rest of the team were his classmates. It won an Honorable Mention.
     bullets:
-      - "**Invited by a ViewSonic colleague.** The rest of the team were his classmates."
       - "**I designed and built the LangGraph pipeline.** From a story idea and a page count, it refines the outline with the user, writes each page's text and scene, and Flux, an image-generation model, draws each scene."
       - "**A PDF ready to print.** The printed sheets are stacked on top of each other, so the pipeline places the pages in their own print order, not simply 1, 2, 3."
     tags: [LangGraph, GPT-4o, Flux]

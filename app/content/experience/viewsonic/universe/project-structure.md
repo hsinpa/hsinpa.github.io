@@ -1,5 +1,5 @@
 ---
-title: An architecture independent of the 3D scene
+title: "Code architecture: the big picture"
 summary: Designed the architecture of UNIVERSE so that the UI and game logic don't depend on the 3D scene, and a room can be replaced without breaking anything.
 period: 2021 – 2023
 order: 1

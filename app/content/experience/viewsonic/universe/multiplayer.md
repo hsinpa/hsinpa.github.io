@@ -1,5 +1,5 @@
 ---
-title: Multiplayer that gets through school firewalls
+title: Multiplayer framework
 summary: Designed how everyone in a 3D classroom stays in sync, with avatars updated continuously and everything else sent as events, on Photon servers we hosted ourselves.
 period: 2021 – 2023
 order: 2
