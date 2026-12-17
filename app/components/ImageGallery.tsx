@@ -4,13 +4,12 @@ import { ZoomableImage } from "./ZoomableImage";
 
 type Props = {
   images: ContentImage[];
-  tileSingle?: boolean;
 };
 
-export function ImageGallery({ images, tileSingle = false }: Props) {
+export function ImageGallery({ images }: Props) {
   if (images.length === 0) return null;
 
-  const layout = chooseLayout(images, tileSingle);
+  const layout = chooseLayout(images);
 
   return (
     <ul data-component="ImageGallery" className={`mt-5 ${layout.grid}`}>
@@ -23,11 +22,11 @@ export function ImageGallery({ images, tileSingle = false }: Props) {
   );
 }
 
-function chooseLayout(images: ContentImage[], tileSingle: boolean) {
+function chooseLayout(images: ContentImage[]) {
   const allPortrait = images.every((image) => image.height > image.width);
   if (allPortrait) return { grid: cls.galleryPortrait, image: cls.cardImage };
 
-  const isTiledRow = images.length > 1 || tileSingle;
+  const isTiledRow = images.length > 1;
   if (isTiledRow) return { grid: cls.galleryLandscape, image: cls.cardTile };
 
   return { grid: "grid", image: cls.cardImage };

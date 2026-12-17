@@ -74,11 +74,90 @@ html {
 .markdown pre code {
   @apply bg-transparent p-0 text-[1em];
 }
+/* Syntax highlighting (UI_DESIGN.md §4 "Code block"): highlight.js classes from rehype-highlight, a light theme near the palette. */
+.markdown .hljs-keyword,
+.markdown .hljs-built_in,
+.markdown .hljs-literal {
+  @apply text-accent;
+}
+.markdown .hljs-string {
+  color: #047857;
+}
+.markdown .hljs-number {
+  color: #b45309;
+}
+.markdown .hljs-comment {
+  @apply italic text-muted;
+}
+.markdown .hljs-title,
+.markdown .hljs-function {
+  @apply font-semibold;
+}
 .markdown .mermaid {
   @apply my-8 overflow-x-auto rounded-lg border border-line p-4 flex justify-center-safe;
 }
 .markdown .mermaid pre {
   @apply w-full;
+}
+
+/* Metric row inside the body (UI_DESIGN.md §4 "Metric row"), from `::metric{…}` lines. */
+.markdown .metrics {
+  @apply my-8 grid grid-cols-3 gap-4;
+}
+.markdown .metrics div {
+  @apply flex flex-col-reverse justify-end;
+}
+.markdown .metrics dt {
+  @apply text-sm leading-normal text-muted;
+}
+.markdown .metrics dd {
+  @apply m-0 text-2xl font-semibold tabular-nums text-ink;
+}
+
+/* Parts of a long page (UI_DESIGN.md §4 "Parts index", "Part header"), from `::part{…}` lines. */
+.markdown .parts {
+  @apply rounded-lg border border-line p-5;
+}
+.markdown .parts ol {
+  @apply mt-3 grid list-none gap-4 space-y-0 pl-0 md:grid-cols-2 md:gap-6;
+}
+.markdown .parts li {
+  @apply grid grid-cols-[2rem_1fr] items-baseline;
+}
+.markdown .parts-number {
+  @apply font-mono text-sm text-muted tabular-nums;
+}
+.markdown .parts a {
+  @apply font-semibold;
+}
+.markdown .parts li p {
+  @apply mt-1 text-sm leading-normal text-muted;
+}
+.markdown .part-label {
+  @apply text-xs font-medium uppercase tracking-wider text-muted;
+}
+.markdown > .part {
+  @apply mt-20 scroll-mt-20 border-t-2 border-ink pt-8 md:mt-24;
+}
+.markdown > .parts + .part {
+  @apply mt-12;
+}
+.markdown .part h2 {
+  @apply mt-2 text-2xl leading-snug font-semibold tracking-tight text-ink;
+}
+.markdown .part-lead {
+  @apply mt-2 text-lg leading-relaxed text-muted;
+}
+
+/* Callout (UI_DESIGN.md §4 "Callout"), from `:::note` / `:::tip` blocks. */
+.markdown .callout {
+  @apply my-8 rounded-r-lg border-l-4 border-accent bg-accent/10 px-5 py-4;
+}
+.markdown .callout > :first-child {
+  @apply mt-0;
+}
+.markdown .callout > :last-child {
+  @apply mb-0;
 }
 
 /* Embeds (UI_DESIGN.md §4 "Embed / iframe box", §5 "Embed"): YouTube facade or iframe. */

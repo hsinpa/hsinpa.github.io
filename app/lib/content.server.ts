@@ -8,6 +8,8 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
+import rehypeHighlight from "rehype-highlight";
+import { all, common } from "lowlight";
 import type { Crumb } from "../components/Breadcrumb";
 
 export type ProjectLinks = Partial<
@@ -29,6 +31,17 @@ export type CompanyProject = {
   links?: ProjectLinks;
   status?: string;
   related?: RelatedProject; // a side project that grew out of this work (PAGE_DESIGN.md §6)
+  group?: string;
+};
+
+// A topic on a layer-2 page with its own section of cards (PAGE_DESIGN.md §3 "Project groups").
+export type ProjectGroup = {
+  id: string;
+  title: string;
+  period: string;
+  summary: string;
+  links?: ProjectLinks;
+  projects: CompanyProject[];
 };
 
 export type RelatedProject = { title: string; summary: string; href: string };
@@ -66,6 +79,7 @@ export type ProjectPage = {
   links?: ProjectLinks;
   status?: string;
   order?: number; // only sorts projects with the same period
+  group?: string;
   html: string;
 };
 
@@ -83,7 +97,8 @@ export type Company = {
   tags: string[];
   order: number;
   teams: CompanyProject[]; // one card per team, when the company is split into teams
-  projects: CompanyProject[];
+  groups: ProjectGroup[];
+  projects: CompanyProject[]; // the cards that belong to no group
   hackathons: Hackathon[];
   html: string; // the intro: body before its first "## " heading
   sectionsHtml: string; // write-up sections after Projects: the body from its first "## " heading on
@@ -230,6 +245,125 @@ function rehypeEmbeds() {
   return (tree: HastNode) => walk(tree);
 }
 
+// A paragraph of `::metric{value="…" label="…"}` lines becomes a metric row inside the body (PAGE_DESIGN.md §6).
+const METRIC_LINE = /^::metric\{(.*)\}$/;
+
+function rehypeMetrics() {
+  const walk = (node: HastNode) => {
+    node.children = node.children?.map((child) => {
+      const lines = child.tagName === "p" ? textOf(child).trim().split("\n").map((l) => l.trim()) : [];
+      const matches = lines.map((l) => METRIC_LINE.exec(l));
+      if (lines.length === 0 || matches.some((m) => !m)) {
+        walk(child);
+        return child;
+      }
+      const items = matches.map((m) => {
+        const attrs = Object.fromEntries([...m![1].matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], a[2]]));
+        return el("div", {}, [
+          el("dt", {}, [{ type: "text", value: attrs.label ?? "" }]),
+          el("dd", {}, [{ type: "text", value: attrs.value ?? "" }]),
+        ]);
+      });
+      return el("dl", { className: ["metrics"] }, items);
+    });
+  };
+  return (tree: HastNode) => walk(tree);
+}
+
+// A paragraph that is only `::part{title="…" lead="…"}` opens a numbered part of a long page, and the
+// parts get an "On this page" index before the first one (PAGE_DESIGN.md §6, UI_DESIGN.md §4 "Part header").
+const PART_LINE = /^::part\{(.*)\}$/;
+
+function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function rehypeParts() {
+  return (tree: HastNode) => {
+    const kids = tree.children ?? [];
+    const parts = kids.flatMap((child, index) => {
+      const match = child.tagName === "p" ? PART_LINE.exec(textOf(child).trim()) : null;
+      if (!match) return [];
+      const attrs = Object.fromEntries([...match[1].matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+      return [{ index, title: attrs.title ?? "", lead: attrs.lead ?? "", id: slugify(attrs.title ?? "") }];
+    });
+    if (parts.length === 0) return;
+
+    const total = parts.length;
+    const number = (n: number) => String(n).padStart(2, "0");
+
+    parts.forEach((part, n) => {
+      const children = [
+        el("p", { className: ["part-label"] }, [{ type: "text", value: `Part ${n + 1} of ${total}` }]),
+        el("h2", {}, [{ type: "text", value: part.title }]),
+      ];
+      if (part.lead) children.push(el("p", { className: ["part-lead"] }, [{ type: "text", value: part.lead }]));
+      kids[part.index] = el("header", { className: ["part"], id: part.id }, children);
+    });
+
+    const items = parts.map((part, n) =>
+      el("li", {}, [
+        el("span", { className: ["parts-number"], ariaHidden: "true" }, [{ type: "text", value: number(n + 1) }]),
+        el("div", {}, [
+          el("a", { href: `#${part.id}` }, [{ type: "text", value: part.title }]),
+          el("p", {}, [{ type: "text", value: part.lead }]),
+        ]),
+      ]),
+    );
+    const index = el("nav", { className: ["parts"], ariaLabel: "On this page" }, [
+      el("p", { className: ["part-label"] }, [{ type: "text", value: "On this page" }]),
+      el("ol", {}, items),
+    ]);
+    kids.splice(parts[0].index, 0, index);
+    tree.children = kids;
+  };
+}
+
+// `:::note` or `:::tip`, then Markdown, then `:::` becomes a callout (PAGE_DESIGN.md §6).
+// The markers may share a paragraph with the text or stand on their own lines between paragraphs.
+const CALLOUT_OPEN = /^:::(note|tip)\s*/;
+const CALLOUT_CLOSE = /\s*:::$/;
+
+function trimText(p: HastNode, pattern: RegExp, end: "first" | "last") {
+  const kids = p.children ?? [];
+  const node = end === "first" ? kids[0] : kids[kids.length - 1];
+  if (node?.type === "text") node.value = (node.value ?? "").replace(pattern, "");
+}
+
+function rehypeCallouts() {
+  const walk = (node: HastNode) => {
+    const out: HastNode[] = [];
+    const kids = node.children ?? [];
+
+    for (let i = 0; i < kids.length; i++) {
+      const open = kids[i].tagName === "p" ? CALLOUT_OPEN.exec(textOf(kids[i]).trim()) : null;
+      const close = open ? kids.findIndex((k, j) => j >= i && k.tagName === "p" && CALLOUT_CLOSE.test(textOf(k).trim())) : -1;
+      if (!open || close < 0) {
+        walk(kids[i]);
+        out.push(kids[i]);
+        continue;
+      }
+
+      const body = kids.slice(i, close + 1);
+      trimText(body[0], CALLOUT_OPEN, "first");
+      trimText(body[body.length - 1], CALLOUT_CLOSE, "last");
+      const content = body.filter((k) => k.tagName !== "p" || textOf(k).trim() || k.children?.some((c) => c.type === "element"));
+      out.push(el("aside", { className: ["callout", `callout-${open[1]}`] }, content));
+      i = close;
+    }
+
+    node.children = out;
+  };
+  return (tree: HastNode) => walk(tree);
+}
+
+// highlight.js has no HLSL grammar, so HLSL uses the GLSL one.
+const HIGHLIGHT = {
+  languages: { ...common, glsl: all.glsl },
+  aliases: { glsl: ["hlsl"] },
+  plainText: ["mermaid"],
+};
+
 // Raw HTML in Markdown is not allowed (PAGE_DESIGN.md §6): remark-rehype drops it by default.
 function renderMarkdown(body: string): string {
   return String(
@@ -237,9 +371,13 @@ function renderMarkdown(body: string): string {
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkRehype)
+      .use(rehypeHighlight, HIGHLIGHT) // only fences with a language; colors in app.css
       .use(rehypeFigures)
       .use(rehypeMermaid)
       .use(rehypeEmbeds)
+      .use(rehypeMetrics)
+      .use(rehypeParts)
+      .use(rehypeCallouts)
       .use(rehypeStringify)
       .processSync(body),
   );
@@ -297,9 +435,9 @@ const projectPages = loadProjectPages();
 
 // The layer-2 card for a project that has its own page.
 function cardFor(page: ProjectPage): CompanyProject {
-  const { title, period, summary, role, tags, cover, coverSize, links, status } = page;
+  const { title, period, summary, role, tags, cover, coverSize, links, status, group } = page;
   return {
-    title, period, summary, role, tags, cover, coverSize, links, status,
+    title, period, summary, role, tags, cover, coverSize, links, status, group,
     images: page.images,
     href: `/experience/${page.companySlug}/${page.slug}`,
   };
@@ -327,16 +465,57 @@ function crumbsFor(slug: string, name: string, team: string | undefined, title: 
   return [companyPage, { ...page, label: team ?? title }];
 }
 
+type GroupFrontmatter = Omit<ProjectGroup, "projects">;
+
+function byFeatureThenPeriod(a: CompanyProject, b: CompanyProject): number {
+  return Number(!!b.href) - Number(!!a.href) || byPeriodDesc(a, b);
+}
+
+function byFeatureFirst(a: CompanyProject, b: CompanyProject): number {
+  return Number(!!b.href) - Number(!!a.href);
+}
+
+function groupProjects(groups: GroupFrontmatter[], projects: CompanyProject[]): ProjectGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    period: String(group.period),
+    projects: projects.filter((p) => p.group === group.id).sort(byFeatureFirst),
+  }));
+}
+
+function loadCompanyProjects(slug: string, fm: { role?: string; projects?: CompanyProject[] }): CompanyProject[] {
+  const listed = (fm.projects ?? []).map((p): CompanyProject => ({
+    ...p,
+    period: String(p.period),
+    coverSize: p.cover ? withSize({ src: p.cover, alt: "" }) : undefined,
+    images: (p.images ?? []).map(withSize),
+  }));
+
+  const withPages = listed.concat(projectPages.filter((pp) => pp.companySlug === slug).map(cardFor));
+
+  // A card shows its role only when it differs from the company role (PAGE_DESIGN.md §6).
+  return withPages.map((p) => (p.role === fm.role ? { ...p, role: undefined } : p));
+}
+
 function loadCompanies(): Company[] {
   const loaded = Object.entries(companyFiles)
     .map(([path, raw]) => {
       const [slug] = splitContentPath(path);
       const { data, body } = splitFrontmatter(raw);
-      const fm = data as Omit<Company, "slug" | "title" | "crumbs" | "html" | "sectionsHtml">;
+      const fm = data as Omit<Company, "slug" | "title" | "crumbs" | "html" | "sectionsHtml" | "groups"> & {
+        groups?: GroupFrontmatter[];
+      };
+
       const title = fm.team ? `${fm.name} — ${fm.team}` : fm.name;
       const split = body.search(/^## /m); // intro | write-up sections (PAGE_DESIGN.md §3 layer 2)
       const intro = split < 0 ? body : body.slice(0, split);
       const sections = split < 0 ? "" : body.slice(split);
+
+      const projects = loadCompanyProjects(slug, fm);
+      const groups = groupProjects(fm.groups ?? [], projects);
+      const groupIds = new Set(groups.map((g) => g.id));
+      const ungrouped = projects.filter((p) => !p.group || !groupIds.has(p.group));
+
       return {
         ...fm,
         slug,
@@ -344,18 +523,8 @@ function loadCompanies(): Company[] {
         crumbs: crumbsFor(slug, fm.name, fm.team, title),
         teams: (fm.teams ?? []).map((t): CompanyProject => ({ ...t, period: String(t.period), images: [] })),
         period: { start: String(fm.period.start), end: String(fm.period.end) },
-        projects: (fm.projects ?? [])
-          .map((p): CompanyProject => ({
-            ...p,
-            period: String(p.period),
-            coverSize: p.cover ? withSize({ src: p.cover, alt: "" }) : undefined,
-            images: (p.images ?? []).map(withSize),
-          }))
-          .concat(projectPages.filter((pp) => pp.companySlug === slug).map(cardFor))
-          // A card shows its role only when it differs from the company role (PAGE_DESIGN.md §6).
-          .map((p) => (p.role === fm.role ? { ...p, role: undefined } : p))
-          // Projects with a layer-3 page first (feature cards), then the rest; each newest first.
-          .sort((a, b) => Number(!!b.href) - Number(!!a.href) || byPeriodDesc(a, b)),
+        groups,
+        projects: ungrouped.sort(byFeatureThenPeriod),
         hackathons: loadHackathons((fm as { hackathons?: Hackathon[] }).hackathons).sort(byPeriodDesc),
         html: renderMarkdown(intro),
         sectionsHtml: sections.trim() ? renderMarkdown(sections) : "",
@@ -384,12 +553,26 @@ export function getCompany(slug: string): Company | undefined {
   return companies.find((c) => c.slug === slug);
 }
 
-// One layer-3 page, its company, and the previous/next page at the same company (newest first).
+// A company's layer-3 pages in the order its layer-2 page lists them: group by group, then the ungrouped cards.
+function pagesInCardOrder(company: Company): ProjectPage[] {
+  const cards = [...company.groups.flatMap((g) => g.projects), ...company.projects];
+  const pageByHref = new Map(
+    projectPages
+      .filter((p) => p.companySlug === company.slug)
+      .map((p) => [`/experience/${p.companySlug}/${p.slug}`, p]),
+  );
+
+  return cards.flatMap((card) => pageByHref.get(card.href ?? "") ?? []);
+}
+
+// One layer-3 page, its company, and the previous/next page at the same company, in layer-2 card order.
 export function getProjectPage(companySlug: string, slug: string) {
   const company = getCompany(companySlug);
-  const siblings = projectPages.filter((p) => p.companySlug === companySlug);
+  if (!company) return undefined;
+
+  const siblings = pagesInCardOrder(company);
   const index = siblings.findIndex((p) => p.slug === slug);
-  if (!company || index < 0) return undefined;
+  if (index < 0) return undefined;
   const link = (p?: ProjectPage) => (p ? { title: p.title, href: `/experience/${companySlug}/${p.slug}` } : undefined);
   return {
     company: { slug: company.slug, title: company.title, crumbs: company.crumbs },

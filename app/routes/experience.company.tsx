@@ -1,6 +1,7 @@
 import { data, Link } from "react-router";
 import type { Route } from "./+types/experience.company";
-import { companySlugFrom, getCompany } from "../lib/content.server";
+import { companySlugFrom, getCompany, type ProjectGroup } from "../lib/content.server";
+import { ProjectLinks } from "../components/ProjectLinks";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { HackathonCard } from "../components/HackathonCard";
 import { MarkdownBody } from "../components/MarkdownBody";
@@ -22,6 +23,31 @@ export function meta({ loaderData }: Route.MetaArgs) {
     description: company.summary,
     path: `/experience/${company.slug}`,
   });
+}
+
+function ProjectGroupSection({ group }: { group: ProjectGroup }) {
+  const headingId = `group-${group.id}`;
+
+  return (
+    <section
+      data-component="ProjectGroupSection"
+      aria-labelledby={headingId}
+      className={cls.sectionDivided}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 id={headingId} className={cls.h2}>
+          {group.title}
+        </h2>
+        <span className={cls.meta}>{group.period}</span>
+      </div>
+
+      <p className={`mt-3 max-w-[68ch] ${cls.body}`}>{group.summary}</p>
+
+      {group.links && <ProjectLinks links={group.links} />}
+
+      <CardList cards={group.projects} />
+    </section>
+  );
 }
 
 export default function CompanyPage({ loaderData }: Route.ComponentProps) {
@@ -64,6 +90,10 @@ export default function CompanyPage({ loaderData }: Route.ComponentProps) {
           <CardList cards={company.teams} />
         </section>
       )}
+
+      {company.groups.map((group) => (
+        <ProjectGroupSection key={group.id} group={group} />
+      ))}
 
       {company.projects.length > 0 && (
         <section data-component="CompanyProjects" aria-labelledby="projects" className={cls.section}>

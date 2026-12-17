@@ -20,37 +20,49 @@ function Tags({ project }: { project: CompanyProject }) {
 }
 
 // A project with a layer-3 page: a primary "Read more" button makes the write-up the obvious next
-// click; the cover sits below as a tile the size of other cards' screenshots (UI_DESIGN.md §4
-// "Feature card"). Listed before the other cards.
+// click; the cover sits beside the text, like other cards' covers (UI_DESIGN.md §4 "Feature card").
+// Listed before the other cards.
 function FeatureCard({ project, href }: { project: CompanyProject; href: string }) {
+  const images = [
+    ...(project.cover && project.coverSize
+      ? [{ ...project.coverSize, src: project.cover, alt: `${project.title} screenshot` }]
+      : []),
+    ...project.images,
+  ];
+
   return (
-    <article data-component="FeatureCard" className={cls.cardStatic}>
-      <div className="flex flex-col md:flex-row md:items-baseline md:justify-between md:gap-4">
-        <h3 className={cls.h3}>
-          <Link to={href} className={`hover:text-accent ${focusRing}`}>
-            {project.title}
+    <article
+      data-component="FeatureCard"
+      className={`${cls.cardStatic} grid gap-5 ${images.length > 0 ? "md:grid-cols-[1fr_200px]" : ""}`}
+    >
+      {images.length > 0 && (
+        <ul className="grid gap-3 md:order-last">
+          {images.map((image) => (
+            <li key={image.src}>
+              <ZoomableImage {...image} className={cls.thumb} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="min-w-0">
+        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between md:gap-4">
+          <h3 className={cls.h3}>
+            <Link to={href} className={`hover:text-accent ${focusRing}`}>
+              {project.title}
+            </Link>
+          </h3>
+          <span className={`shrink-0 ${cls.monoMeta}`}>{project.period}</span>
+        </div>
+        {project.role && <p className={`mt-1 ${cls.meta}`}>{project.role}</p>}
+        <p className={`mt-3 ${cls.body}`}>{project.summary}</p>
+        <Tags project={project} />
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link to={href} className={cls.buttonPrimary}>
+            Read more <span aria-hidden="true">→</span>
           </Link>
-        </h3>
-        <span className={`shrink-0 ${cls.monoMeta}`}>{project.period}</span>
+          {project.links && <ProjectLinks links={project.links} className="" />}
+        </div>
       </div>
-      {project.role && <p className={`mt-1 ${cls.meta}`}>{project.role}</p>}
-      <p className={`mt-3 ${cls.body}`}>{project.summary}</p>
-      <Tags project={project} />
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Link to={href} className={cls.buttonPrimary}>
-          Read more <span aria-hidden="true">→</span>
-        </Link>
-        {project.links && <ProjectLinks links={project.links} className="" />}
-      </div>
-      <ImageGallery
-        images={[
-          ...(project.cover && project.coverSize
-            ? [{ ...project.coverSize, src: project.cover, alt: `${project.title} screenshot` }]
-            : []),
-          ...project.images,
-        ]}
-        tileSingle
-      />
     </article>
   );
 }

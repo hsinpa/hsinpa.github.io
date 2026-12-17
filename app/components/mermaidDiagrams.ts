@@ -5,7 +5,9 @@ const MERMAID_CONFIG: MermaidConfig = {
   startOnLoad: false,
   theme: "base",
   fontFamily: "Inter, ui-sans-serif, sans-serif",
+  flowchart: { nodeSpacing: 28, rankSpacing: 36, padding: 10 },
   themeVariables: {
+    fontSize: "14px", // caption size (UI_DESIGN.md §3)
     primaryColor: "#ffffff", // paper
     primaryBorderColor: "#e4e4e7", // line
     primaryTextColor: "#18181b", // ink

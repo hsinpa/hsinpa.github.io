@@ -9,6 +9,8 @@ export const cls = {
   pageTop: "pt-8 md:pt-12 pb-24",
   section: "mt-16 md:mt-24",
   sectionTight: "mt-10 md:mt-12",
+  // Same total gap as `section`, split by a divider, for long pages of topic sections.
+  sectionDivided: "mt-12 md:mt-16 border-t border-line pt-12 md:pt-16",
 
   h1: "text-3xl md:text-[2rem] leading-tight font-bold tracking-tight text-ink",
   heroName: "text-[2rem] md:text-[2.5rem] leading-[1.1] font-bold tracking-tight text-ink",

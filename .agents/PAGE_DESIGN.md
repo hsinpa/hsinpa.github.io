@@ -92,6 +92,7 @@ h2  Hackathons                                 ← optional
 - A project gets one layer-3 page when its source has enough for one; otherwise it stays here as a card without "Read more". Never link to an empty page.
 - A project with a layer-3 file gets its card from that file's frontmatter (`title`, `period`, `summary`, `role`, `tags`, `cover`, `links`, `status`) plus "Read more →", sorted with the other cards. Don't list it again under `projects:` in `_company.md`.
 - The company intro (the `_company.md` body) may hold photos (e.g. the team or an incubator program), written as Markdown images.
+- **Project groups.** When a team's work splits into a few topics, each with several write-ups (ViewSonic Generative AI), list the topics under `groups:` in `_company.md` and give each card a `group`. Each group then replaces the single Projects section with its own section, in file order: the topic as `h2` with its period as heading meta on the right, a one-line summary (body, 68ch), optional links, then one card per write-up. Inside a group, cards with a layer-3 page come first, then the file order. Cards without a `group` stay in a Projects section after the groups.
 - The `_company.md` body before its first `## ` heading is the intro (lead text). Each `## ` section after it renders after Projects, before Hackathons, as a short write-up in the reading column (prose, Mermaid, images). Use it when a company keeps its work on layer 2 but one topic needs more than a card bullet. Keep it short; a longer write-up gets a layer-3 page instead.
 
 #### A company split into teams (ViewSonic)
@@ -106,15 +107,18 @@ h1  Project title
 meta  Company · period · role
 [tag] [tag] [tag]
 
-TL;DR box (mandatory): problem · what I did · result
+TL;DR box (mandatory): problem · what I did · result (result left out when there is none, §7)
 (optional) Metric row, at most 3
 
 Body sections (reading column, Markdown):
   h2 What it is (and who it's for) → one h2 per feature or problem, in prose → h2 Results / lessons (optional)
   with code, Mermaid, images, embeds, callouts (see §6)
 
-prev / next project at the same company
+prev / next project at the same company, in the order of its layer-2 cards
 ```
+
+- **A page in parts.** When a page holds two kinds of reading (the pull request agent: background, then architecture; tech sharing: one part per talk; the agentic workflow: what the team does, then the User's take on it), split the body with `::part` (§6) instead of more `h2` sections, so the reader sees from the top where the background ends. Every section then belongs to a part. When the source keeps facts about a team's work apart from the User's opinion, keep them apart on the page too; don't mix them topic by topic.
+- **A write-up that shares a method** (how I approach something, not a project with an outcome, e.g. the quiz-generation pattern) keeps the TL;DR box, but its 3 bullets are the key takeaways, with no Problem / What I did / Result labels and no result to fill in. Write it as sharing, not as a case to justify or a result to show off.
 
 ## 4. Home (`/`)
 
@@ -139,7 +143,7 @@ h2  Game jams and hackathons    ← HackathonCards, newest first
 
 Each side project file names its section in `section` (§6). A project with its own page uses the **feature card**, like layer 2. A section without projects yet keeps its heading with a muted "Coming soon." line, so the three sections are always visible.
 
-Game jams and hackathons list every one, in a single list. Personal ones live in `app/content/projects/_game-jams.md` (`hackathons:`, same fields as a company's). That file's Markdown body, if any, renders as a short prose intro between the heading and the cards (reading column): the User's own take on game jams. Hackathons done with a company's colleagues stay in that `_company.md`; the loader adds them here with a "With colleagues at <company>" link, and the company's Hackathons section links back to `/projects#game-jams`. Write each hackathon once.
+Game jams and hackathons list every one, in a single list. Personal ones live in `app/content/projects/_game-jams.md` (`hackathons:`, same fields as a company's). That file's Markdown body, if any, renders as a short prose intro between the heading and the cards (reading column): the User's own take on game jams. Hackathons done with a company's colleagues stay in that `_company.md` (one colleague on an outside team doesn't count: that one is personal); the loader adds them here with a "With colleagues at <company>" link, and the company's Hackathons section links back to `/projects#game-jams`. Write each hackathon once.
 
 ### Project detail (`/projects/:slug`)
 
@@ -187,8 +191,8 @@ Images live next to the Markdown file that uses them, or in `public/images/`.
 
 | File | Fields |
 |---|---|
-| `_company.md` | `name`, `team`, `role`, `period` (`start`, `end`), `location`, `logo`, `summary`, `tags`, `order`; only for a company split into teams: `teams` (`title`, `role`, `period`, `summary`, `tags`), and `role` may be left out |
-| Layer-3 project | `title`, `summary`, `period`, `role`, `tags`, `tldr` (3 items), optional `cover` (also the layer-2 card's first image), `images` (more screenshots for the layer-2 card, after the cover; `src` + `alt`), `metrics` (at most 3, each `value` + `label`), `links`, `status`, `order` (a number, lowest first; only sorts projects with the same period), `draft` |
+| `_company.md` | `name`, `team`, `role`, `period` (`start`, `end`), `location`, `logo`, `summary`, `tags`, `order`; only for a company split into teams: `teams` (`title`, `role`, `period`, `summary`, `tags`), and `role` may be left out; optional `groups` (§3 "Project groups": `id`, `title`, `period`, `summary`, `links`) |
+| Layer-3 project | `title`, `summary`, `period`, `role`, `tags`, `tldr` (3 items; 2 when there is no result), `group` (the `id` of a group in its `_company.md`, if it has groups), optional `cover` (also the layer-2 card's first image), `images` (more screenshots for the layer-2 card, after the cover; `src` + `alt`), `metrics` (at most 3, each `value` + `label`), `links`, `status`, `order` (a number, lowest first; only sorts projects with the same period), `draft` |
 | Project | `title`, `summary`, `section` (`tech-demo` or `outsourcing`), `date`, `category`, `tags`, `cover`, `links` (github, demo, video, store), `draft` |
 
 `summary` is one line and is used on cards, lists and the page `<meta description>`. A layer-2 project card without its own file can be listed in `_company.md` under `projects:`, one item per card, with these fields:
@@ -205,6 +209,7 @@ Images live next to the Markdown file that uses them, or in `public/images/`.
 | `coverOrientation` | no | `landscape` (default, 16:9) or `portrait` (phone screenshot, 9:16) |
 | `images` | no | Several screenshots or photos, shown as a row under the text (`ImageGallery`). List of `src` + `alt`; sizes are read at build time. Use instead of `cover` when there is more than one image |
 | `links` | no | `website`, `store`, `video`, `github`, `demo`, `slides` (a presentation deck), or `projects` (an internal link to the full entry on `/projects`) |
+| `group` | no | The `id` of a group under `groups:` (§3 "Project groups") |
 | `status` | no | Honest note on a dead or changed link, e.g. `Removed from the app stores`, `The live site has since been redesigned` |
 | `related` | no | A side project that grew out of this work but doesn't belong to the company: `title`, `summary` (one line), `href` (internal, usually `/projects/<slug>`). Renders as a callout at the bottom of the card, labelled "Side project" |
 
@@ -233,6 +238,8 @@ Files with `draft: true` are not built.
 | Image row | Several images in one paragraph (one per line, no blank line between) | A row of figures, 1 per row on phones and 2 from `sm:` (3 when the row has exactly 3 images); each opens full size. Use a row of 3 to keep photos of people small |
 | Iframe | `::embed{src="..." title="..." ratio="16/9"}` | Embed box. YouTube uses the click-to-load facade with the HD thumbnail; add `thumb="sd"` for a video not uploaded in HD (its facade otherwise shows YouTube's grey placeholder). Only allow-listed hosts (YouTube, hsinpa.github.io demos, Google Slides/Docs, itch.io); anything else renders as a plain link |
 | Callout | `:::note` / `:::tip` … `:::` | Callout |
+| Part | `::part{title="…" lead="…"}` on its own line | Opens a numbered part (Part header) with the title as `h2` and the lead under it; the page then gets an "On this page" index (Parts index) before Part 1. Sections inside a part use `###`. Use parts only when one page holds two kinds of reading, e.g. background then architecture |
+| Metric row | One `::metric{value="~90%" label="…"}` per line, in one paragraph | Metric row (at most 3) inside the body, under the section it measures. Use it instead of frontmatter `metrics` when a number belongs to one section rather than the whole page |
 
 Raw HTML in Markdown is not allowed; use the directives above so every page stays consistent.
 
@@ -281,7 +288,7 @@ Before writing a new component or helper, check this list. If one here almost fi
 | `Breadcrumb` | `app/components/Breadcrumb.tsx` | The breadcrumb on every page below home: pass the links between the root crumb ("Experience" by default; `root` for "Projects") and the current page |
 | `SiteHeader`, `SiteFooter` | `app/components/` | Site header with nav and mobile menu; footer. Rendered once in `app/root.tsx` |
 | `getCompanies`, `getCompany` | `app/lib/content.server.ts` | Load `_company.md` files at build time: frontmatter, rendered Markdown body, projects and hackathons sorted newest first, image sizes read from `public/`. Call only from loaders |
-| `getProjectPage` | `app/lib/content.server.ts` | Load one layer-3 page with its company and prev/next siblings. Call only from loaders |
+| `getProjectPage` | `app/lib/content.server.ts` | Load one layer-3 page with its company and prev/next siblings (layer-2 card order, group by group). Call only from loaders |
 | `getSideProject`, `getSideProjectSections` | `app/lib/content.server.ts` | Load one side project (`app/content/projects/`) with its prev/next neighbours, or the cards of each `/projects` section, game jams included; newest first. Call only from loaders |
 | `ProjectCard`, `FeatureCard`, `CardList` | `app/components/ProjectCard.tsx` | Project cards on layer 2 and `/projects`: `ProjectCard` picks the feature card when the project has its own page (`href`) |
 | `MarkdownBody` | `app/components/MarkdownBody.tsx` | **Any rendered Markdown HTML.** Adds the lightbox to its figures (one shared dialog), so Markdown images behave like `ZoomableImage`, renders ` ```mermaid ` blocks to SVG on the client (Mermaid is imported only when the HTML has one), and swaps a YouTube facade for the player on click. `::embed{…}` is parsed at build time in `content.server.ts` |
