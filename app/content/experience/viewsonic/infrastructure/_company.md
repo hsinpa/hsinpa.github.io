@@ -12,9 +12,9 @@ tags: [NestJS, Terraform, AWS, Android, Claude Code]
 order: 1
 ---
 
-I moved to the Infrastructure team to learn cloud work hands-on. I had never used Terraform, which describes cloud resources as code, or worked in depth with Amazon Web Services (AWS).
+On the Infrastructure team, I worked on backend services running on Amazon Web Services (AWS), and used Terraform, which describes cloud resources as code, to build one of them. I transferred from the Generative AI team because I wanted hands-on work in cloud infrastructure and deployment.
 
 Most of my work was for ViewSonic's large classroom touch screens, the Interactive Flat-Panel Displays (IFPs):
 
-- **Cloud backend.** The service that sends firmware updates to the IFPs, and a log pipeline they share.
+- **Cloud backend.** The service that sends firmware updates to the IFPs, rewritten in NestJS, and the log pipeline they share, which I built with Terraform.
 - **Android launcher, from April 2026.** The home screen of the IFP, which the team built with AI agents from the very start. Here I write about that way of working, not the launcher itself.
