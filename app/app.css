@@ -167,6 +167,18 @@ html {
 .markdown .embed iframe {
   @apply block size-full border-0;
 }
+/* Needs a mouse and a wide screen: everyone else gets the figure right after it. */
+.markdown .embed-desktop {
+  @apply hidden bg-paper;
+}
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  .markdown .embed-desktop {
+    @apply block;
+  }
+  .markdown .embed-desktop + figure {
+    @apply hidden;
+  }
+}
 .markdown .embed a {
   @apply relative block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent focus-visible:ring-offset-0;
 }

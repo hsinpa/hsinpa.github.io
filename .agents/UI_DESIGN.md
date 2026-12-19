@@ -233,7 +233,7 @@ Use these class strings exactly. If an element needs something not listed here, 
 | Mermaid wrapper | `my-8 overflow-x-auto rounded-lg border border-line p-4 flex justify-center-safe` (`-safe` keeps the left edge reachable when the diagram scrolls) |
 | Figure image | `mx-auto block h-auto max-w-full rounded-lg border border-line` (natural size up to the column width, centered; wrapper `my-8`, caption `mt-2` + caption style, centered) |
 | Figure row (several Markdown images in one paragraph) | `my-8 grid gap-3 sm:grid-cols-2 items-start`, or `sm:grid-cols-3` when it holds exactly 3 images (figures inside have no margin of their own) |
-| Embed / iframe box | `my-8 aspect-video w-full overflow-hidden rounded-lg border border-line` (iframe `size-full`) |
+| Embed / iframe box | `my-8 aspect-video w-full overflow-hidden rounded-lg border border-line` (iframe `size-full`). With `desktop="true"` (`.embed-desktop`) it is hidden below `md` and on touch screens, where the figure right after it shows instead |
 | Metric number | `text-2xl font-semibold tabular-nums text-ink` (label: caption style) |
 | Metric row | `grid grid-cols-3 gap-4`; each item `flex flex-col-reverse justify-end` (markup is `dt` label then `dd` number; `flex-col-reverse` shows the number on top), so the numbers stay on one line when a label wraps |
 | Button, primary | `inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-paper hover:opacity-90 transition-opacity` (`cls.buttonPrimary`, with the focus ring) |

@@ -210,6 +210,14 @@ function textOf(node: HastNode): string {
   return node.type === "text" ? (node.value ?? "") : (node.children ?? []).map(textOf).join("");
 }
 
+const PLAIN_EMBED = { className: ["embed"], iframe: {} };
+
+const DEMO_EMBED = {
+  className: ["embed", "embed-desktop"],
+  // No allow-pointer-lock: a demo must not capture the reader's mouse.
+  iframe: { sandbox: "allow-scripts allow-same-origin", scrolling: "no" },
+};
+
 function rehypeEmbeds() {
   const walk = (node: HastNode) => {
     node.children = node.children?.map((child) => {
@@ -237,7 +245,10 @@ function rehypeEmbeds() {
         return el("div", { className: ["embed"], style }, [link]);
       }
       if (url && EMBED_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`))) {
-        return el("div", { className: ["embed"], style }, [el("iframe", { src, title, loading: "lazy" }, [])]);
+        const box = attrs.desktop === "true" ? DEMO_EMBED : PLAIN_EMBED;
+        const iframe = el("iframe", { src, title, loading: "lazy", ...box.iframe }, []);
+
+        return el("div", { className: box.className, style }, [iframe]);
       }
       return el("p", {}, [el("a", { href: src }, [{ type: "text", value: `${title} ↗` }])]);
     });
