@@ -16,7 +16,7 @@ Work on one section at a time (one company, or one group of projects or posts), 
 ## 2. Drafting rules
 
 - **Use only the source material.** Never invent a fact, number, title or date. Leave `TODO(user): …` in the file for anything missing, including images, and list it in the reply.
-- **Flag, don't silently decide,** anything possibly sensitive: reasons for leaving, remarks about an employer, colleagues' unverified results, other people's preferences. Draft a neutral version and ask.
+- **Flag, don't silently decide,** anything possibly sensitive: reasons for leaving, remarks about an employer, colleagues' unverified results, other people's preferences. Draft a neutral version and ask. Side project pages are the exception for the User's own story: they are personal, so tell a failure (e.g. a failed interview) plainly, without softening it.
 - **Never publish** credentials or demo accounts.
 - **Fix stale facts,** such as a "Present" end date for a job that ended.
 - **Keep the User's voice.** Fix typos and grammar, but keep first-person tone and candid reflections. When the source states an opinion, stay close to the User's own sentences: don't turn it into numbered advice for the reader or add catchy phrases.
