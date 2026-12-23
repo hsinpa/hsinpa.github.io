@@ -64,8 +64,9 @@ export function MarkdownBody({ html, className }: { html: string; className: str
 
 function playYoutubeVideo(link: HTMLAnchorElement) {
   const player = document.createElement("iframe");
+  const { youtube: id, start } = link.dataset;
 
-  player.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1`;
+  player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1${start ? `&start=${start}` : ""}`;
   player.title = link.dataset.title ?? "YouTube video";
   player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   player.allowFullscreen = true;

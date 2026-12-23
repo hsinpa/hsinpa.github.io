@@ -207,6 +207,11 @@ function youtubeId(url: URL): string | undefined {
   return undefined;
 }
 
+// `&t=24s` on a YouTube URL starts the video there. Seconds only.
+function youtubeStart(url: URL): number | undefined {
+  return Number.parseInt(url.searchParams.get("t") ?? "", 10) || undefined;
+}
+
 function textOf(node: HastNode): string {
   return node.type === "text" ? (node.value ?? "") : (node.children ?? []).map(textOf).join("");
 }
@@ -235,12 +240,14 @@ function rehypeEmbeds() {
       const url = URL.canParse(src) ? new URL(src) : undefined;
       const id = url && youtubeId(url);
       if (id) {
+        const start = youtubeStart(url);
+        const href = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`;
         const thumbFile = YOUTUBE_THUMBS[attrs.thumb ?? "hd"] ?? YOUTUBE_THUMBS.hd;
         const thumb = el("img", { src: `https://i.ytimg.com/vi/${id}/${thumbFile}.jpg`, alt: "", loading: "lazy" }, []);
         const play = el("span", { className: ["embed-play"], ariaHidden: "true" }, []);
         const link = el(
           "a",
-          { href: `https://www.youtube.com/watch?v=${id}`, dataYoutube: id, dataTitle: title, ariaLabel: `Play video: ${title}` },
+          { href, dataYoutube: id, dataStart: start, dataTitle: title, ariaLabel: `Play video: ${title}` },
           [thumb, play],
         );
         return el("div", { className: ["embed"], style }, [link]);
