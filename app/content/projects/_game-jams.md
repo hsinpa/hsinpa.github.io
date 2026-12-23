@@ -7,6 +7,7 @@ hackathons:
   # The demo was deployed by a teammate, not me, so it may go offline: mark it in the summary once it does.
   - title: 墨墨陪伴 (Momo-creation), Epson Innovation Challenge 2025
     period: 2025
+    featured: true
     summary: The challenge was to make something interesting with Epson's printers. We built an AI service that turns a short story idea into an illustrated picture book, ready to print. A ViewSonic colleague invited me, and the rest of the team were his classmates. It won an Honorable Mention.
     bullets:
       - "**I designed and built the LangGraph pipeline.** From a story idea and a page count, it refines the outline with the user, writes each page's text and scene, and Flux, an image-generation model, draws each scene."
@@ -101,6 +102,4 @@ hackathons:
         alt: Three team members in front of the Global Game Jam 2015 backdrop
 ---
 
-A game jam is about finishing a game in two or three days. I always joined as the programmer, and what I liked most was the sense of accomplishment: a finished game, presented in front of everyone at the end.
-
-With friends, a jam is a chance to try an idea you wouldn't dare to otherwise. With strangers, you often build someone else's idea, and I never kept working on any of these games afterwards. If I joined one today, I'd surely be the old guy in the room, so now I'd only go with friends.
+A game jam is about finishing a game in two or three days. I always joined as the programmer, and what I liked most was the sense of accomplishment: a finished game, presented in front of everyone at the end. If I joined one today, I'd surely be the old guy in the room, so now I'd only go with friends.

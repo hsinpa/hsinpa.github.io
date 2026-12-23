@@ -56,6 +56,7 @@ export type Hackathon = {
   tags: string[];
   images: ContentImage[];
   links?: ProjectLinks;
+  featured?: boolean; // on /projects: a full card above the rows
   company?: Crumb; // on /projects: the company whose colleagues joined
 };
 
@@ -595,7 +596,7 @@ export function getProjectPage(companySlug: string, slug: string) {
 
 // A side project: app/content/projects/<slug>.md (PAGE_DESIGN.md §5, §6).
 // The /projects section a side project is listed in (PAGE_DESIGN.md §5).
-export type ProjectSection = "tech-demo" | "outsourcing";
+export type ProjectSection = "tech-sharing" | "tech-demo" | "outsourcing";
 
 export type SideProject = {
   slug: string;
@@ -701,6 +702,7 @@ export function getSideProjectSections() {
     sideProjects.filter((project) => project.section === section).map(sideProjectCard);
 
   return {
+    techSharing: cardsIn("tech-sharing"),
     techDemos: cardsIn("tech-demo"),
     outsourcing: cardsIn("outsourcing"),
     gameJams: loadGameJams(),

@@ -63,6 +63,11 @@ export const cls = {
   timelineDotPast: "border-muted bg-paper",
   timelineDotCurrent: "border-accent bg-accent",
   timelineBlock: `group -mx-3 md:mx-0 block rounded-lg p-3 transition-colors motion-reduce:transition-none hover:bg-ink/4 ${focusRing}`,
+  // A list row that opens on click (UI_DESIGN.md §4 "Hackathon rows").
+  rowList: "mt-6 divide-y divide-line border-y border-line",
+  rowSummary: `grid cursor-pointer list-none grid-cols-[1fr_4.5rem_auto] items-center gap-4 rounded-lg py-3 transition-colors motion-reduce:transition-none hover:bg-ink/4 md:grid-cols-[4.5rem_1fr_6rem_auto] md:px-3 [&::-webkit-details-marker]:hidden ${focusRing}`,
+  rowPanel: "pb-6 md:pl-[6.25rem] md:pr-[9.25rem]",
+  toggleArrow: "text-2xl leading-none text-muted transition-transform motion-reduce:transition-none group-open:rotate-90",
   buttonPrimary: `inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-paper transition-opacity hover:opacity-90 ${focusRing}`,
   tag: "inline-flex items-center rounded-md bg-accent/10 px-2 py-0.5 font-mono text-xs text-accent",
   tagNeutral:

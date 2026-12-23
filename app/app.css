@@ -245,6 +245,10 @@ html:has(dialog[open]) {
     color: var(--color-muted);
     word-break: break-all;
   }
+  details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
   li,
   figure,
   pre,

@@ -208,6 +208,12 @@ Use these class strings exactly. If an element needs something not listed here, 
 | Feature card (layer-2 project with a layer-3 page) | `cls.cardStatic`, laid out like the other project cards: text left, cover (plus the page's `images`, stacked) right on `md+` (`md:grid-cols-[1fr_200px]`, `cls.thumb`, each opens full size in the lightbox), above the text on mobile. Text column: title as a link (`hover:text-accent`), period, summary, tags, then an action row (primary button "Read more →" followed by the external links) |
 | Section, divided (project group sections on a company or team page) | `mt-12 md:mt-16 border-t border-line pt-12 md:pt-16` (`cls.sectionDivided`): a divider at the top of each topic, so a long page shows where one topic ends. Total gap about the same as a plain section |
 | Hackathon card with one image | Text left, image right on `md+` (`md:grid-cols-[1fr_200px]`, `cls.thumb`), like a project card's cover |
+| Featured hackathon card (`/projects`) | The hackathon card with its first image on the right (`cls.thumb`); below the text, across the card, a "Details and photos" toggle that opens the bullets and the other images |
+| Section index (under the lead of a page with several lists) | `mt-4 flex flex-wrap gap-x-6`; each item an inline link (`inline-block py-2.5 text-sm font-medium`, 44px with the line) followed by its count as mono meta (`ml-1.5`) |
+| Hackathon rows | list `mt-6 divide-y divide-line border-y border-line`; each row a `<details class="group">` |
+| Hackathon row summary (always visible) | `grid cursor-pointer list-none grid-cols-[1fr_4.5rem_auto] items-center gap-4 rounded-lg py-3 md:grid-cols-[4.5rem_1fr_6rem_auto] md:px-3` + `hover:bg-ink/4` + transition + focus (`cls.rowSummary`): period as mono meta (above the title on mobile), title `font-semibold leading-6`, summary as caption cut to 2 lines on mobile and 1 from `md:` (hidden when open and in print: the panel shows it whole), `cls.thumb` image on the right, toggle arrow. Without an image the text takes its column too (`col-span-2`): no placeholder box |
+| Hackathon row panel (opened) | `pb-6 md:pl-[6.25rem] md:pr-[9.25rem]` (`cls.rowPanel`), so it lines up with the text column. Starts with the whole summary as body text, then company link, bullets, tags, images and links |
+| Toggle arrow | a muted `›` (`text-2xl leading-none`), `aria-hidden`, `group-open:rotate-90` (`cls.toggleArrow`) |
 | Image gallery, landscape (2+ photos or wide screenshots) | `grid gap-3 sm:grid-cols-2` (wrapper `mt-5`) |
 | Image gallery, portrait (all phone screenshots) | `grid grid-cols-3 gap-3 sm:grid-cols-5` (wrapper `mt-5`) |
 | Image lightbox (`ZoomableImage`: click an image to open it full size on the same page) | dialog `m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 backdrop:bg-ink/90`; image `block h-auto max-h-[90dvh] w-auto max-w-[92vw] rounded-lg`. No close button: it closes with Esc or a click anywhere (on the image or outside it; cursor `cursor-zoom-out`); page scroll is locked while open |
@@ -300,7 +306,7 @@ Build these as reusable components in `app/components/`. Pages compose them; the
 
 ## 7. Print
 
-Print styles: hide the nav and footer, use a white background with black text, show link URLs after the link text, and avoid page breaks inside timeline entries and figures. Built in the `@media print` block at the end of `app/app.css`: external and `mailto:` links in `main` print their address; internal links don't (a relative path means nothing on paper).
+Print styles: hide the nav and footer, use a white background with black text, show link URLs after the link text, open every collapsed `<details>`, and avoid page breaks inside timeline entries and figures. Built in the `@media print` block at the end of `app/app.css`: external and `mailto:` links in `main` print their address; internal links don't (a relative path means nothing on paper).
 
 ## 8. Definition of done for a UI change
 

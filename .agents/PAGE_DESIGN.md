@@ -21,7 +21,7 @@ For colors, typography, Tailwind classes and components, see `UI_DESIGN.md`. Com
 | `/experience/viewsonic` | ViewSonic: an intro and one card per team |
 | `/experience/viewsonic/:team` | Layer 2 for one ViewSonic team, e.g. `/experience/viewsonic/universe` |
 | `/experience/viewsonic/:team/:project` | Layer 3: project detail in that team |
-| `/projects` | Side projects in three sections: tech demos, outsourcing projects, game jams and hackathons |
+| `/projects` | Side projects in four sections: tech sharing, tech demos, outsourcing projects, game jams and hackathons |
 | `/projects/:slug` | Project detail, only when there is enough content; otherwise the card links straight out |
 | `/resume` | Print-friendly one-page résumé (optional, later) |
 
@@ -136,14 +136,16 @@ On desktop every home section shares one right edge with the header: the page co
 ```
 h1  Projects
 lead  One sentence.
-h2  Tech demos                  ← cards, newest first
+index  Tech sharing · Tech demos 3 · …   ← jumps to each section, with its number of projects
+h2  Tech sharing                ← cards, newest first
+h2  Tech demos
 h2  Outsourcing projects
-h2  Game jams and hackathons    ← HackathonCards, newest first
+h2  Game jams and hackathons    ← featured HackathonCard, then one HackathonRow each, newest first
 ```
 
-Each side project file names its section in `section` (§6). A project with its own page uses the **feature card**, like layer 2. A section without projects yet keeps its heading with a muted "Coming soon." line, so the three sections are always visible.
+Each side project file names its section in `section` (§6). A project with its own page uses the **feature card**, like layer 2. A section without projects yet keeps its heading with a muted "Coming soon." line, so the four sections are always visible. In the index it shows without a number.
 
-Game jams and hackathons list every one, in a single list. Personal ones live in `app/content/projects/_game-jams.md` (`hackathons:`, same fields as a company's). That file's Markdown body, if any, renders as a short prose intro between the heading and the cards (reading column): the User's own take on game jams. Hackathons done with a company's colleagues stay in that `_company.md` (one colleague on an outside team doesn't count: that one is personal); the loader adds them here with a "With colleagues at <company>" link, and the company's Hackathons section links back to `/projects#game-jams`. Write each hackathon once.
+Game jams and hackathons list every one. There are many and most are small, so each is a compact row (`HackathonRow`: year, title, summary, thumbnail if there is one) that opens to its details, photos and links; when open, the summary moves from the row into the details. One marked `featured: true` keeps a full card above the rows, with its bullets and other photos behind "Details and photos"; feature only a recent, strong one. Company pages always show the full cards. Personal ones live in `app/content/projects/_game-jams.md` (`hackathons:`, same fields as a company's). That file's Markdown body, if any, renders as a short intro, 2–3 sentences, between the heading and the cards (reading column): the User's own take on game jams. Hackathons done with a company's colleagues stay in that `_company.md` (one colleague on an outside team doesn't count: that one is personal); the loader adds them here with a "With colleagues at <company>" link, and the company's Hackathons section links back to `/projects#game-jams`. Write each hackathon once.
 
 ### Project detail (`/projects/:slug`)
 
@@ -193,7 +195,7 @@ Images live next to the Markdown file that uses them, or in `public/images/`.
 |---|---|
 | `_company.md` | `name`, `team`, `role`, `period` (`start`, `end`), `location`, `logo`, `summary`, `tags`, `order`; only for a company split into teams: `teams` (`title`, `role`, `period`, `summary`, `tags`), and `role` may be left out; optional `groups` (§3 "Project groups": `id`, `title`, `period`, `summary`, `links`) |
 | Layer-3 project | `title`, `summary`, `period`, `role`, `tags`, `tldr` (3 items; 2 when there is no result), `group` (the `id` of a group in its `_company.md`, if it has groups), optional `cover` (also the layer-2 card's first image), `images` (more screenshots for the layer-2 card, after the cover; `src` + `alt`), `metrics` (at most 3, each `value` + `label`), `links`, `status`, `order` (a number, lowest first; only sorts projects with the same period), `draft` |
-| Project | `title`, `summary`, `section` (`tech-demo` or `outsourcing`), `date`, `category`, `tags`, `cover`, `links` (github, demo, video, store), `draft` |
+| Project | `title`, `summary`, `section` (`tech-sharing`, `tech-demo` or `outsourcing`), `date`, `category`, `tags`, `cover`, `links` (github, demo, video, store), `draft` |
 
 `summary` is one line and is used on cards, lists and the page `<meta description>`. A layer-2 project card without its own file can be listed in `_company.md` under `projects:`, one item per card, with these fields:
 
@@ -223,6 +225,7 @@ Hackathons done with that company's colleagues go in a separate `hackathons:` li
 | `bullets` | no | 1–3 bullets, e.g. the ideas of a concept pitch; same rules as project bullets |
 | `tags` | yes | No `Hackathon` tag: the section heading already says it |
 | `images` | no | List of `src` + `alt`; width and height are read from the file at build time |
+| `featured` | no | `true` shows it as a full card above the rows on `/projects` |
 | `links` | no | Same keys as projects. Use `projects` only when a fuller entry exists on `/projects` |
 
 Files with `draft: true` are not built.
@@ -283,6 +286,8 @@ Before writing a new component or helper, check this list. If one here almost fi
 | `ZoomableImage` | `app/components/ZoomableImage.tsx` | **Any image a reader can click to see full size** (card thumbnails, screenshots, photos, figures). Opens a lightbox on the same page; never link an image to its own page |
 | `ImageGallery` | `app/components/ImageGallery.tsx` | **Any set of images inside a card** (a project's screenshots, a hackathon's photos). Phone screenshots go 3 per row (5 from `sm:`), other images 1 per row (2 from `sm:`); each opens in the lightbox via `ZoomableImage` |
 | `HackathonCard` | `app/components/HackathonCard.tsx` | A hackathon or game jam: title, year, summary, tags, images (via `ImageGallery`), optional links. Company pages and `/projects`; on `/projects` a hackathon from a company page shows "With colleagues at <company>" |
+| `HackathonRow` | `app/components/HackathonRow.tsx` | One hackathon as a compact row that opens on click (a native `<details>`, so it works without JS). The list on `/projects` |
+| `HackathonCompany`, `HackathonBullets`, `HackathonTags` | `app/components/HackathonParts.tsx` | The parts `HackathonCard` and `HackathonRow` share |
 | `InlineLinks` | `app/components/InlineLinks.tsx` | Short frontmatter text (card bullets) with Markdown links `[text](url)` and `**bold**`: external links get ↗, internal ones use `<Link>` |
 | `ProjectLinks` | `app/components/ProjectLinks.tsx` | The row of project links (`website`, `store`, `video`, `github`, `demo`, `slides` with ↗; internal `projects` with →) |
 | `CONTACT` | `app/lib/site.ts` | Email, LinkedIn, GitHub and résumé URLs. The hero and the footer both read from it; never hard-code these links |
@@ -309,7 +314,7 @@ export function HackathonCard(…) {
 - **Required** on the outermost element of every component exported from `app/components/`, of every card, and of every main section of a route (`Hero`, `SelectedWork`, `ProjectTldr`).
 - The value is exactly the React component name. A section written directly in a route gets a PascalCase name of its own.
 - Each name belongs to one component or section. Rename it together with the component.
-- **Not needed** for components without an element of their own (`InlineLinks`), ones that start hidden (`Lightbox`), and small private helpers (`Tags`, `ArrowLink`): the review captures their parent.
+- **Not needed** for components without an element of their own (`InlineLinks`), ones that start hidden (`Lightbox`), and small helpers (`Tags`, `ArrowLink`, `HackathonParts.tsx`): the review captures their parent.
 - Only for the visual review: never use it for styling or behavior.
 
 The layer-2 `ProjectCard` is still local to `app/routes/experience.company.tsx`. Move it to `app/components/` once a second page needs it.
