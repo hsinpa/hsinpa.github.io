@@ -52,3 +52,5 @@ hackathons:
 ---
 
 HTC makes the VIVE virtual reality headsets, and Viveport is its app store and subscription service for VR. On the Viveport team I built video apps for the headset, mainly Viveport Video, a VR video player, which was my main project there. HTC also partnered with friDay影音, a Taiwanese video streaming service, and our team built its VR app.
+
+My work on Viveport Video also led to a project of my own: [turning 2D video into 3D](/projects/3d-video-from-depth) with a small neural network and Unity.

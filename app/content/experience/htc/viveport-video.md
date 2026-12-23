@@ -68,7 +68,7 @@ A 360° video is filmed from one spot, so normally you can only turn your head. 
 
 ![Diagram: a free-walking area inside the circle of a 360° video](/images/experience/htc/viveport-video-6dof.png "You can walk freely inside the green area")
 
-This mode inspired a side project I did on my own time: [a real 3D video](/projects/3d-video-from-depth), where a small neural network guesses the depth of each frame and Unity turns it into a 3D mesh.
+The picture itself is still flat, though, and that made me want to try true 3D. While working on Viveport Video, I started [turning 2D video into 3D](/projects/3d-video-from-depth): a small neural network estimates the depth of each frame, and Unity turns it into a 3D mesh.
 
 ## One app, four VR platforms
 
