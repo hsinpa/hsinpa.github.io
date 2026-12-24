@@ -2,7 +2,7 @@
 title: Building an agent harness
 summary: A small AI agent built from an empty loop in Rust, without an agent framework, to learn how tools, memory and context work around a language model.
 section: tech-sharing
-date: 2026
+date: Dec 2026
 category: AI agents
 tags: [Rust, llama.cpp, Claude Code]
 cover: /images/projects/agent-harness.webp
