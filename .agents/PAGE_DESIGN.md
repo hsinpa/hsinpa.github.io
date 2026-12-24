@@ -10,6 +10,7 @@ For colors, typography, Tailwind classes and components, see `UI_DESIGN.md`. Com
 - **Content decides layout.** One reading column for prose; grids only for collections (projects, game jams).
 - **Shallow navigation.** Nothing is more than 3 clicks from `/`.
 - **Pre-rendered.** Every page is static HTML and readable without JS.
+- **Readable by AI agents.** A recruiter may give the URL to an agent, so everything on the site is also plain text (§5 "Text files for AI agents").
 
 ## 2. Sitemap
 
@@ -24,13 +25,14 @@ For colors, typography, Tailwind classes and components, see `UI_DESIGN.md`. Com
 | `/projects` | Side projects in four sections: tech sharing, tech demos, outsourcing projects, game jams and hackathons |
 | `/projects/:slug` | Project detail, only when there is enough content; otherwise the card links straight out |
 | `/resume` | Print-friendly one-page résumé (optional, later) |
+| `/llms.txt`, `/llms-full.txt`, `<page>.md`, `/sitemap.xml` | Text files for AI agents and crawlers (§5) |
 
 ### Navigation
 
 - Header: name on the left (links to `/`); **Experience · Projects** on the right (plus Résumé later). On mobile it collapses to a simple menu. **Experience** links to `/#experience` and shows as current on pages under `/experience/`.
 - Every layer-2, layer-3 and project-detail page shows a breadcrumb, e.g. `Experience / ViewSonic / Infrastructure / Firmware OTA`. The "Experience" crumb links to `/#experience`.
 - Layer-3 pages and posts end with previous/next links to their siblings.
-- Footer: GitHub, email, LinkedIn, and the year.
+- Footer: GitHub, email, LinkedIn, "For AI agents" (links to `/llms.txt`), and the year.
 
 ## 3. Experience: three-layer drill-down
 
@@ -165,6 +167,20 @@ No TL;DR box: a side project page reads like a short write-up. The cover is used
 
 One page: name and contact, summary, experience (company, role, period, 2–3 bullets each), skills, education. Designed for print first.
 
+### Text files for AI agents
+
+| File | Content |
+|---|---|
+| `/llms.txt` | The text version of the home page: who I am, contact, career, education, languages, then a link to every page's Markdown with its one-line summary |
+| `<page>.md` | One page as Markdown, e.g. `/experience/htc.md` or `/projects.md`. Every page except home has one |
+| `/llms-full.txt` | `/llms.txt` and every page in one file |
+| `/sitemap.xml`, `/robots.txt` | All pages; every crawler is allowed |
+
+- They are generated at build time from the content files, so a new page or company appears in them without extra work. Never write one by hand (except `public/robots.txt`).
+- They say the same as the pages: no text only for agents beyond how to find the files, and no instructions on how to judge me.
+- The footer link is visible on purpose: many agents see only the page's text and links, not `<head>`.
+- When you add a directive (§6), a frontmatter field or a page, add it to `app/lib/agentText.server.ts` too.
+
 ## 6. Content format
 
 ### Files
@@ -292,6 +308,8 @@ Before writing a new component or helper, check this list. If one here almost fi
 | `ProjectLinks` | `app/components/ProjectLinks.tsx` | The row of project links (`website`, `store`, `video`, `github`, `demo`, `slides` with ↗; internal `projects` with →) |
 | `CONTACT` | `app/lib/site.ts` | Email, LinkedIn, GitHub and résumé URLs. The hero and the footer both read from it; never hard-code these links |
 | `pageMeta`, `PERSON_JSON_LD` | `app/lib/site.ts` | **Every route's `meta`:** title, description (the page's one-line `summary`), canonical URL and Open Graph tags for link previews; pass a project's `cover` as `image`. The home page also adds `PERSON_JSON_LD` (schema.org Person) as `script:ld+json` |
+| `PROFILE` | `app/lib/site.ts` | Role line, summary, About text, education and languages. The home page and `/llms.txt` both read from it |
+| `getTextFile` | `app/lib/agentText.server.ts` | The text files for AI agents (§5), by URL path. Served by `app/routes/text-file.ts` |
 | `Breadcrumb` | `app/components/Breadcrumb.tsx` | The breadcrumb on every page below home: pass the links between the root crumb ("Experience" by default; `root` for "Projects") and the current page |
 | `SiteHeader`, `SiteFooter` | `app/components/` | Site header with nav and mobile menu; footer. Rendered once in `app/root.tsx` |
 | `getCompanies`, `getCompany` | `app/lib/content.server.ts` | Load `_company.md` files at build time: frontmatter, rendered Markdown body, projects and hackathons sorted newest first, image sizes read from `public/`. Call only from loaders |

@@ -6,9 +6,7 @@ import { HackathonRow } from "../components/HackathonRow";
 import { MarkdownBody } from "../components/MarkdownBody";
 import { CardList } from "../components/ProjectCard";
 import { cls } from "../components/ui";
-import { pageMeta } from "../lib/site";
-
-const SUMMARY = "Work outside my jobs: tech sharing, tech demos, outsourcing projects, and game jams and hackathons.";
+import { PROJECTS_SUMMARY, pageMeta } from "../lib/site";
 
 // Side projects, in four sections (PAGE_DESIGN.md §5 "Projects").
 export async function loader() {
@@ -18,7 +16,7 @@ export async function loader() {
 export function meta({}: Route.MetaArgs) {
   return pageMeta({
     title: "Projects — Paul Hsin",
-    description: SUMMARY,
+    description: PROJECTS_SUMMARY,
     path: "/projects",
   });
 }
@@ -40,7 +38,7 @@ export default function ProjectsPage({ loaderData }: Route.ComponentProps) {
     <main id="main" className={`${cls.container} ${cls.pageTop}`}>
       <header data-component="ProjectsHeader">
         <h1 className={cls.h1}>Projects</h1>
-        <p className={`mt-4 max-w-[68ch] ${cls.lead}`}>{SUMMARY}</p>
+        <p className={`mt-4 max-w-[68ch] ${cls.lead}`}>{PROJECTS_SUMMARY}</p>
         <SectionIndex items={indexItems} />
       </header>
 

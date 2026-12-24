@@ -39,11 +39,16 @@ export default {
   // build/client. Routes must not export `action` or `headers`.
   ssr: false,
   async prerender({ getStaticPaths }) {
-    const paths = [...getStaticPaths(), ...companyPaths(), ...projectPaths(), ...sideProjectPaths()];
+    const isTextFile = (path: string) => /\.(txt|xml|md)$/.test(path);
+
+    const contentPaths = [...companyPaths(), ...projectPaths(), ...sideProjectPaths()];
+    const paths = [...getStaticPaths().filter((path) => !isTextFile(path)), ...contentPaths];
+
+    const textFiles = [...getStaticPaths().filter(isTextFile), ...contentPaths.map((path) => `${path}.md`)];
 
     // GitHub Pages adds a trailing slash, and the router then loads `<path>/_.data` instead of `<path>.data`.
     const pathsWithSlash = paths.filter((path) => path !== "/").map((path) => `${path}/`);
 
-    return [...paths, ...pathsWithSlash];
+    return [...paths, ...pathsWithSlash, ...textFiles];
   },
 } satisfies Config;

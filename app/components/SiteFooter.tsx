@@ -27,6 +27,11 @@ export function SiteFooter() {
               GitHub ↗
             </a>
           </li>
+          <li>
+            <a href="/llms.txt" className={footerLink}>
+              For AI agents
+            </a>
+          </li>
         </ul>
       </div>
     </footer>

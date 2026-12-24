@@ -130,6 +130,13 @@ function splitFrontmatter(raw: string): { data: unknown; body: string } {
   return { data: parseYaml(match[1]), body: match[2] };
 }
 
+// The intro is everything before the first "## " heading (PAGE_DESIGN.md §3 layer 2).
+function splitIntro(body: string): { intro: string; sections: string } {
+  const split = body.search(/^## /m);
+  if (split < 0) return { intro: body, sections: "" };
+  return { intro: body.slice(0, split), sections: body.slice(split) };
+}
+
 // Minimal hast shapes, enough for the image pass below.
 type HastNode = {
   type: string;
@@ -526,9 +533,7 @@ function loadCompanies(): Company[] {
       };
 
       const title = fm.team ? `${fm.name} — ${fm.team}` : fm.name;
-      const split = body.search(/^## /m); // intro | write-up sections (PAGE_DESIGN.md §3 layer 2)
-      const intro = split < 0 ? body : body.slice(0, split);
-      const sections = split < 0 ? "" : body.slice(split);
+      const { intro, sections } = splitIntro(body);
 
       const projects = loadCompanyProjects(slug, fm);
       const groups = groupProjects(fm.groups ?? [], projects);
@@ -701,6 +706,28 @@ function loadGameJams(): { html: string; hackathons: Hackathon[] } {
     html: body.trim() ? renderMarkdown(body) : "",
     hackathons: [...withColleagues, ...personal].sort(byPeriodDesc),
   };
+}
+
+export function getProjectPages(company: Company): ProjectPage[] {
+  return pagesInCardOrder(company);
+}
+
+export function getSideProjects(): SideProject[] {
+  return sideProjects;
+}
+
+// The Markdown source of a page's body, by page path. Kept out of the page data, which ships to the browser.
+export function getMarkdownSource(pagePath: string): { intro: string; sections: string } {
+  const contentPath = `../content${pagePath}`;
+
+  const raw =
+    companyFiles[`${contentPath}/_company.md`] ??
+    projectFiles[`${contentPath}.md`] ??
+    sideProjectFiles[`${contentPath}.md`] ??
+    gameJamsFile[`${contentPath}/_game-jams.md`] ??
+    "";
+
+  return splitIntro(splitFrontmatter(raw).body.replaceAll("\r\n", "\n"));
 }
 
 // The cards of each /projects section, newest first.

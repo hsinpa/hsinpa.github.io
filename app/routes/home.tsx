@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { cls, focusRing } from "../components/ui";
 import { ZoomableImage } from "../components/ZoomableImage";
-import { CONTACT, PERSON_JSON_LD, pageMeta } from "../lib/site";
+import { CONTACT, PERSON_JSON_LD, PROFILE, pageMeta } from "../lib/site";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -236,17 +236,16 @@ export default function Home() {
       {/* 1. Hero */}
       <section data-component="Hero" aria-labelledby="hero-name">
         <h1 id="hero-name" className={cls.heroName}>
-          Paul Hsin
+          {PROFILE.name}
           <span lang="zh-Hant" className={cls.heroNativeName}>
-            辛昀城
+            {PROFILE.nativeName}
           </span>
         </h1>
         <p className="mt-3 text-xl leading-snug font-medium text-ink">
-          Senior Software Engineer: 3D graphics, full-stack and AI
+          {PROFILE.role}
         </p>
         <p className={`mt-4 max-w-[60ch] ${cls.lead}`}>
-          10+ years building software across 3D graphics, web and AI, from VR video players and WebGL engines to
-          cloud back ends and LLM agents.
+          {PROFILE.summary}
         </p>
         <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
           {HERO_LINKS.map((l) => (
@@ -420,10 +419,7 @@ export default function Home() {
             About
           </h2>
           <p className={`mt-4 ${cls.body}`}>
-            I just like programming. I like making cool, fancy things, and I still build games and graphics
-            experiments on my own time. Lately my focus is on agentic coding pipelines: I'm experimenting with
-            evaluation loops that check AI-written code for quality, for whether it matches the spec, and for how
-            to test it.
+            {PROFILE.about}
           </p>
         </div>
       </section>
