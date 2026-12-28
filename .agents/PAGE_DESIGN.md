@@ -278,7 +278,7 @@ How to write. The drafting process and what must not be published are in `WORKFL
 - **Describe what the reader sees, not the setting in the code.** "It returns quickly at first, then more slowly", not "every segment moves 6% of the remaining way on each update". Keep a number only if it means something without the code.
 - **Short bullets.** One idea each, at most about 2 lines, starting with a verb or a bold lead-in (`**Name.** …`). Cut detail rather than wrap further.
 - **Curate; don't transcribe.** A page tells one main idea and the User's part in it, not everything the source holds. When the User gives code notes or a design doc, pick the few points that carry that idea and leave out the rest: pipeline steps, class names, retries, caching, model lists, full tables. Prefer one Mermaid diagram to long text.
-- **Tell my part, not the topic.** When the work is about a well-known public topic (a paper, a model, a talk on either), don't explain how the topic works: the internet already does. Say why I looked into it, how I learned it, what I built or showed, and what I took from it.
+- **Tell my part, not the topic.** When the work is about a well-known public topic (a paper, a model, an algorithm, a talk on any of them), don't explain how the topic works: the internet already does. Say why I looked into it, how I learned it, what I built or showed, and what I took from it.
 - **One company per page.** If work was reused at a later company, mention it in a line and give the details on that company's page.
 - **Focus.** Write summaries and Selected work around the User's three fields: 3D graphics, full-stack, and AI (agentic coding and machine learning).
 
