@@ -1,8 +1,12 @@
 import { Link } from "react-router";
 import type { Route } from "./+types/home";
 import { cls, focusRing } from "../components/ui";
-import { ZoomableImage } from "../components/ZoomableImage";
+import { getHomeSideProjects } from "../lib/content.server";
 import { CONTACT, PERSON_JSON_LD, PROFILE, pageMeta } from "../lib/site";
+
+export async function loader() {
+  return { sideProjects: getHomeSideProjects() };
+}
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -183,22 +187,9 @@ const careerYears = (() => {
 })();
 
 // Closes the Experience section: set apart from the timeline in a surface box (PAGE_DESIGN.md §4).
-// Counts are from the old site and Notion; outsourcing = Expect Studio.
-const SIDE_PROJECTS = {
-  period: "2013 – Present",
-  summary:
-    "Alongside every job: WebGL render engines, AR and computer-vision experiments, VR training apps for clients, and a game jam most years.",
-  stats: [
-    { value: "15", label: "side projects" },
-    { value: "4", label: "outsourcing projects" },
-    { value: "11", label: "hackathons" },
-  ],
-  highlights: [
-    { src: "/images/projects/katachi.jpg", alt: "A 3D scene with brick pillars, trees and shadows", title: "Katachi", meta: "WebGL 1.0 engine · 2021" },
-    { src: "/images/projects/depth-image.jpg", alt: "A photo of a cat turned into a 3D mesh from a predicted depth map", title: "3D image from depth", meta: "Computer vision · 2020" },
-    { src: "/images/projects/game-jams/ggj-2023-winter-worm.jpg", alt: "Game screen of a leaf with veins and spreading cells", title: "Winter Worm Summer Grass", meta: "Global Game Jam · 2023" },
-  ],
-};
+// Its period, counts and highlights come from the loader, so they match /projects.
+const SIDE_PROJECTS_SUMMARY =
+  "What I build outside my jobs: a WebGL engine, GPU grass, AR and machine learning experiments, a 3D viewer for a client, and game jams.";
 
 function ArrowLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
@@ -230,7 +221,9 @@ function SectionHeader({
   );
 }
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { sideProjects } = loaderData;
+
   return (
     <main id="main" className={`${cls.container} ${cls.pageTop}`}>
       {/* 1. Hero */}
@@ -350,12 +343,12 @@ export default function Home() {
               <p className={cls.eyebrow}>Outside work</p>
               <h3 className={`mt-2 ${cls.h3}`}>Personal projects</h3>
             </div>
-            <span className={cls.monoMeta}>{SIDE_PROJECTS.period}</span>
+            <span className={cls.monoMeta}>{sideProjects.period}</span>
           </div>
-          <p className={`mt-2 max-w-[68ch] ${cls.body}`}>{SIDE_PROJECTS.summary}</p>
+          <p className={`mt-2 max-w-[68ch] ${cls.body}`}>{SIDE_PROJECTS_SUMMARY}</p>
 
           <dl className="mt-5 grid grid-cols-3 gap-4">
-            {SIDE_PROJECTS.stats.map((s) => (
+            {sideProjects.stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse justify-end">
                 <dt className={`hyphens-auto ${cls.caption}`}>{s.label}</dt>
                 <dd className={cls.metric}>{s.value}</dd>
@@ -365,13 +358,18 @@ export default function Home() {
 
           {/* Phones: compact rows (small thumbnail left, text right) so the box stays short. sm+: 3 columns. */}
           <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
-            {SIDE_PROJECTS.highlights.map((p) => (
-              <li key={p.title} className="grid min-w-0 grid-cols-[7rem_1fr] items-center gap-3 sm:block">
-                <ZoomableImage src={p.src} alt={p.alt} width={800} height={450} className={cls.thumb} />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-ink sm:mt-2">{p.title}</p>
-                  <p className={cls.monoMeta}>{p.meta}</p>
-                </div>
+            {sideProjects.highlights.map(({ title, meta, href, image }) => (
+              <li key={title} className="min-w-0">
+                <Link
+                  to={href}
+                  className={`group grid grid-cols-[7rem_1fr] items-center gap-3 rounded-md sm:block ${focusRing}`}
+                >
+                  <img src={image.src} alt="" width={image.width} height={image.height} loading="lazy" className={cls.thumb} />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-ink transition-colors group-hover:text-accent sm:mt-2">{title}</p>
+                    <p className={cls.monoMeta}>{meta}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>

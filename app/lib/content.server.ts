@@ -754,3 +754,52 @@ export function getSideProjectSections() {
     gameJams: loadGameJams(),
   };
 }
+
+const HOME_PROJECTS = ["katachi", "elysium-shell"];
+const HOME_HACKATHON = {
+  title: "墨墨陪伴 (Momo-creation), Epson Innovation Challenge 2025",
+  image: "/images/projects/game-jams/epson-2025-team-working.webp",
+};
+
+export type HomeHighlight = { title: string; meta: string; href: string; image: ContentImage };
+
+function projectHighlight(slug: string): HomeHighlight {
+  const project = sideProjects.find((p) => p.slug === slug);
+  if (!project?.cover) throw new Error(`Home highlight "${slug}" has no published project with a cover`);
+
+  return {
+    title: project.title,
+    meta: `${project.category} · ${project.date}`,
+    href: `/projects/${slug}`,
+    image: withSize({ src: project.cover, alt: "" }),
+  };
+}
+
+function hackathonHighlight(hackathons: Hackathon[]): HomeHighlight {
+  const { title, image: src } = HOME_HACKATHON;
+
+  const hackathon = hackathons.find((h) => h.title === title);
+  const image = hackathon?.images.find((candidate) => candidate.src === src);
+  if (!hackathon || !image) throw new Error(`Home highlight "${title}" has no hackathon with the image ${src}`);
+
+  return { title, meta: `Hackathon · ${hackathon.period}`, href: "/projects#game-jams", image };
+}
+
+// The Personal projects box on the home page, counted from the same data as /projects.
+export function getHomeSideProjects() {
+  const { techSharing, techDemos, outsourcing, gameJams } = getSideProjectSections();
+  const { hackathons } = gameJams;
+
+  const periods = [...techSharing, ...techDemos, ...outsourcing, ...hackathons].map((p) => p.period);
+  const startYear = Math.min(...periods.flatMap((period) => period.match(/\d{4}/g) ?? []).map(Number));
+
+  return {
+    period: `${startYear} – Present`,
+    stats: [
+      { value: String(techSharing.length + techDemos.length), label: "tech sharing and demos" },
+      { value: String(outsourcing.length), label: "outsourcing" },
+      { value: String(hackathons.length), label: "game jams and hackathons" },
+    ],
+    highlights: [...HOME_PROJECTS.map(projectHighlight), hackathonHighlight(hackathons)],
+  };
+}
