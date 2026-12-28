@@ -646,8 +646,20 @@ function loadSideProject(path: string, raw: string): SideProject & { draft?: boo
   };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function lastMonth(date: string): number {
+  const names = date.match(/[A-Z][a-z]{2}/g) ?? [];
+  const last = names[names.length - 1] ?? "";
+
+  return MONTHS.indexOf(last);
+}
+
 function byDateDesc(a: SideProject, b: SideProject): number {
-  return byPeriodDesc({ period: a.date }, { period: b.date });
+  const byYear = byPeriodDesc({ period: a.date }, { period: b.date });
+  const byMonth = lastMonth(b.date) - lastMonth(a.date);
+
+  return byYear || byMonth;
 }
 
 const sideProjects = Object.entries(sideProjectFiles)
