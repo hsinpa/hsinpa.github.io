@@ -2,7 +2,7 @@
 title: Turning 2D video into 3D
 summary: A small neural network estimates how far away everything in an ordinary 2D video is, and Unity turns each frame into a 3D mesh while the video plays.
 section: tech-demo
-date: 2020
+date: Jul 2020
 category: Machine learning / Unity
 tags: [Unity (C#), Python (TensorFlow), HLSL]
 cover: /images/projects/3d-video-from-depth.webp
