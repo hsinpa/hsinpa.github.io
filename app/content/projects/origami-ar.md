@@ -1,6 +1,6 @@
 ---
 title: "Origami AR: turning a drawing into a 3D object"
-summary: Point a phone at a drawing on paper and it stands up as a 3D object. I saw an app do this in 2020, wondered how it worked, and rebuilt the effect step by step.
+summary: Point a phone at a drawing on paper and it stands up as a 3D object. I saw RakugakiAR do this, and reverse engineered the effect by looking at the app.
 section: tech-demo
 date: Nov 2020
 category: AR / Unity
@@ -15,15 +15,15 @@ links:
 
 In 2020, I saw [RakugakiAR](https://whatever.co/work/rakugakiar/), a phone app that came out that summer. You draw something on paper, scan it with the camera, and the drawing comes to life on your desk.
 
-I was curious about how they made it. How does a phone know which part of the picture is the drawing? And how does a flat drawing become a 3D object? I decided to find out by making a version of my own. Less than three months after the first commit, it worked on my phone.
+I wanted to know how it worked, so I tried to reverse engineer it. I only looked at what the app does on the screen, guessed the steps behind it, and built a version of my own to see if my guess could work.
 
 ::embed{src="https://www.youtube.com/watch?v=ripaFRcXeAY" title="Origami AR on a phone"}
 
 In the video, the pink frame marks the area the app looks at, and the red line is the outline it has found. The outline updates while the camera moves. Pressing the button turns the drawing inside it into a 3D object.
 
-## Solving it step by step
+## Reverse engineering the effect
 
-When I started, I didn't know how to do this. I only had a rough idea of the steps between a camera image and a 3D object. I took them one at a time, and only started the next step when the previous one worked:
+I didn't know how to do this when I started. I only had a rough idea of the steps, so I took them one at a time, and started the next one when the previous one worked. RakugakiAR may do it differently.
 
 ```mermaid
 flowchart TB
