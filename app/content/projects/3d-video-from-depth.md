@@ -3,7 +3,7 @@ title: Turning 2D video into 3D
 summary: A small neural network estimates how far away everything in an ordinary 2D video is, and Unity turns each frame into a 3D mesh while the video plays.
 section: tech-demo
 date: Jul 2020
-category: Machine learning / Unity
+category: Computer vision / Unity
 tags: [Unity (C#), Python (TensorFlow), HLSL]
 cover: /images/projects/3d-video-from-depth.webp
 links:
@@ -15,38 +15,110 @@ links:
 
 At HTC, I built a mode for [Viveport Video](/experience/htc/viveport-video) that lets you walk around inside a 360° video. It feels 3D, but the picture itself is still flat: nothing in it is really closer to you than anything else.
 
-I wanted to make it much more realistic: true 3D, made from nothing but an ordinary 2D video. So in April 2020, while I was at HTC, I started this project.
+I wanted to go further and create real depth from an ordinary 2D video. The goal was a feature that customers could simply turn on: their existing videos would become 3D, with no special camera and nothing to prepare. I started this project in April 2020, while I was at HTC, to find out how close I could get. It did not reach that goal; the reasons are at the end of this page.
 
 ## How it works
 
-A 2D video has color, but no depth. A neural network looks at a frame and estimates the missing part as a depth map, a grayscale picture of how far away each point is. Unity then moves every point of the frame forward or back to match.
+A 2D video has color, but no depth. A neural network estimates the missing depth from a frame and outputs it as a depth map: a grayscale image where the brightness of each pixel shows its distance from the camera. Unity then uses that distance to move each point of the frame forward or back.
 
 ```mermaid
 flowchart TB
   frame["Video frame"] --> network["Neural network"]
   network --> depth["Depth map"]
   depth --> mesh["3D mesh"]
-  frame -- "color" --> mesh
+  frame -- "texture" --> mesh
 ```
 
-## Teaching a network to see depth
+## Training a CNN for depth estimation
 
-I collected about 10,000 pairs of a photo and its depth map, mostly from public datasets, and shrank them all to 128 × 128 pixels. To get more samples out of the same photos, I used data augmentation: rotating, cropping and zooming each pair creates new training images from the original ones.
+I have been teaching myself convolutional neural networks (CNNs), the kind of network used for images, since 2018, through online university courses and my own experiments with VAEs and GANs, two kinds of networks that generate images. This project applied that knowledge to a harder computer vision problem: estimating depth from a single image, with a network small enough to run on a phone.
 
-![A wooden study desk with dividers and a blue chair](/images/projects/3d-video-from-depth-photo.webp "A training photo")
-![The same desk in grayscale, with the near divider almost black and the desks behind it light gray](/images/projects/3d-video-from-depth-depth.webp "Its depth map: black is near, white is far")
+### Collecting the data
 
-I wanted it to run on a phone, so I read the papers on MobileNetV2 and V3, two network architectures designed for mobile devices, and implemented them myself. Then I changed the architecture to fit my needs, and cut it to about half the parameters of the original MobileNet. That lowers the quality of the depth map but makes the network faster, and running smoothly was what mattered most to me.
+The network learns from pairs: a photo and its depth map. I collected about 10,000 of them, mostly from datasets that students and researchers had published with their work. About 70% are street scenes. The rest are mostly indoor rooms and people, plus a small set of 3D scenes rendered in Blender.
 
-At first, the training didn't work. The loss function, which measures how far the estimates are from the real depth maps, would not converge.
+![A café corner with a white chair in front and a table with two wooden chairs behind it](/images/projects/3d-video-from-depth-photo.webp "A training photo")
+![The same café in grayscale, with the front chair almost black and the wall behind the table almost white](/images/projects/3d-video-from-depth-depth.webp "Its depth map: black is near, white is far")
 
-**That changed only when I combined MobileNet with UNet.** MobileNet shrinks a photo step by step to understand what is in it, and loses the details on the way. UNet adds connections that carry those details over to the part that draws the depth map. With both together, the loss finally converged, and the final training took about an hour.
+### Cleaning the data
+
+Every source had its own format, so I wrote Python scripts to turn them all into the same kind of pair:
+
+- **Split.** The street photos came with the photo and its depth map side by side in one image, so I cut them apart.
+- **Convert color to grayscale.** Some depth maps showed distance as colors, from blue to red. I developed my own formula to recover the depth: it compares the red and blue in each pixel, and treats the darkest reds and blues, at the two ends of the scale, separately.
+- **Resize.** Every image became 128 × 128 pixels, the input size of the network.
+
+![The café depth map in colors, with the front chair red, the table yellow and green, and the far wall dark blue](/images/projects/3d-video-from-depth-depth-color.webp "Before: depth as colors, red is near and blue is far (recreated example)")
+![The same depth map in grayscale, with every chair and the table clearly visible](/images/projects/3d-video-from-depth-depth-gray.webp "After: the grayscale depth map from my formula")
+
+To get more samples out of the same photos, I also used data augmentation: rotating, cropping and zooming each pair creates new training images from the original ones.
+
+### Designing the network
+
+I chose MobileNet for its speed on mobile devices. I read the papers on MobileNetV2 and V3 and implemented the network myself. The original is designed to classify images, so I adapted it to produce a depth map:
+
+```mermaid
+block
+  columns 3
+  photo["Photo"] space depth["Depth map"]
+  space:3
+  e64["64 × 64"] space d64["64 × 64"]
+  space:3
+  e32["32 × 32"] space d32["32 × 32"]
+  space:3
+  e16["16 × 16"] space d16["16 × 16"]
+  space:3
+  e8["8 × 8"] space d8["8 × 8"]
+  space:3
+  space e4["4 × 4"] space
+  photo --> e64
+  e64 --> e32
+  e32 --> e16
+  e16 --> e8
+  e8 --> e4
+  e4 --> d8
+  d8 --> d16
+  d16 --> d32
+  d32 --> d64
+  d64 --> depth
+  e64 -- "UNet" --> d64
+  e32 -- "UNet" --> d32
+  e16 -- "UNet" --> d16
+  e8 -- "UNet" --> d8
+```
+
+- **The encoder (left) is a smaller MobileNet.** I removed the final layers that name what is in the photo, and some of the repeated blocks. It has about 1.5 million parameters; the full MobileNetV2 has 3.5 million. This trades some depth quality for speed, which was the priority on a phone.
+- **The decoder (right) is my addition.** It takes the small 4 × 4 result and enlarges it step by step, back to a full depth map.
+- **The connections between them come from UNet.** They turned out to be essential, as described below.
+
+### Choosing the loss function
+
+The loss function measures how wrong each estimate is, and the network learns by making that number smaller. I used the one from [DenseDepth](https://arxiv.org/abs/1812.11941), a 2018 paper on estimating depth from a single photo. It compares three things: the depth of each pixel, the edges of objects, and the overall structure of the picture.
+
+### Fixing the training with UNet
+
+In the first versions, the loss did not converge and the depth maps were unusable. I tested different decoders, data scaling and loss functions, and none of them solved it.
+
+**The solution was to combine MobileNet with UNet.** The encoder loses detail each time it shrinks the photo, and the decoder cannot recover it from the 4 × 4 result alone. UNet's connections pass that detail directly to the decoder. With them in place, the loss converged, and the final training took about an hour.
+
+### Comparing residual and dense blocks
+
+Once the training converged, I built the decoder with two kinds of blocks and compared them:
+
+| | Residual block | Dense block |
+|---|---|---|
+| How layers connect | Adds the input to the output | Stacks the input onto the output |
+| Channels | Stay the same | Grow with every layer |
+| Loss | Slightly higher | About 5% lower |
+| Runs in Unity | Yes | Not supported at the time |
+
+The dense block was slightly more accurate, but Barracuda, Unity's library for running neural networks, did not support it at the time. I chose the residual block, because the network had to run in Unity.
 
 ## Running it in Unity
 
 ### Loading and updating the network
 
-I trained the network in Python and exported it as an ONNX file, a common format for neural networks. Unity loads the file once, at the start, with Barracuda, its library for running neural networks on the graphics card.
+I trained the network in Python and exported it as an ONNX file, a common format for neural networks. Unity loads the file once, at the start, with Barracuda, which runs it on the graphics card.
 
 While the video plays, the same loop repeats:
 
@@ -124,7 +196,7 @@ The 3D effect is there, but it isn't good enough. The depth map shows why. The n
 I think there are three reasons:
 
 - **Too little training data.** 10,000 pairs were not enough, and they were not varied enough either. People can upload any kind of video, so the network often meets scenes unlike anything it was trained on.
-- **Too small a network.** Cutting the parameters in half certainly hurt the quality too.
+- **Too small a network.** Cutting more than half of MobileNet certainly hurt the quality too.
 - **No link between frames.** The network estimates each frame on its own. I didn't give it an optical flow map, which shows how each pixel moves from one frame to the next, so the depth is not continuous and the mesh glitches as the video plays. The late depth probably adds to it.
 
 ## What I learned
