@@ -28,6 +28,9 @@ export async function renderMermaidDiagrams(root: HTMLElement, signal: AbortSign
   const { default: mermaid } = await import("mermaid");
   mermaid.initialize(MERMAID_CONFIG);
 
+  // Mermaid's block diagrams call JSON.stringify on <html>, which fails on the circular data React attaches to it.
+  Object.assign(document.documentElement, { toJSON: () => undefined });
+
   // Mermaid measures the labels while rendering, so the web font must be loaded first.
   await document.fonts.ready;
 
