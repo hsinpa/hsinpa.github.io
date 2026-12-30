@@ -31,6 +31,9 @@ BLG needed many conversations, not one. So instead of hard-coding a single story
 
 ![The building blocks of a story: dialogue, decision, time and characters, plus a library, report, feedback and analysis](/images/experience/wrainbo/coaching-leader/adventure-module.png "Every story is built from the same blocks")
 
+![Day 1: seven colleagues on an office floor plan, two of them greyed out](/images/experience/wrainbo/coaching-leader/choose-colleague.webp "Characters and time: who to talk to on day 1")
+![A colleague waiting while the player picks one of two replies](/images/experience/wrainbo/coaching-leader/choose-reply.webp "Decision: how to reply")
+
 ![The app's home screen, with Coaching Leader next to another program, Agenda Mover](/images/experience/wrainbo/coaching-leader/app-home.png)
 ![The Coaching Leader page: a short library lesson, the simulation and an assessment](/images/experience/wrainbo/coaching-leader/app-course.png)
 
@@ -47,6 +50,8 @@ We made two stories in total. I wrote the first one as a spreadsheet (a CSV file
 - **Where it goes next:** the row to jump to, which is how a conversation branches or loops back.
 
 ![A spreadsheet with one dialogue line per row and columns for effects, conditions and the next row](/images/experience/wrainbo/coaching-leader/editor-v1-csv.png "First try: a whole conversation in one spreadsheet")
+
+![Ken, a virtual colleague, telling the player to understand each person's agenda first](/images/experience/wrainbo/coaching-leader/spreadsheet-line.webp "Row 9 of the spreadsheet, as the player sees it")
 
 The app could read it, but people couldn't write it:
 
